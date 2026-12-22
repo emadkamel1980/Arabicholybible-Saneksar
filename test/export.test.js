@@ -28,6 +28,8 @@ test("the three files hold every row and column, for each report on its own", as
   const part = (await owner.get("/api/admin/export?kind=registrations&format=csv&status=joined")).data.toString("utf8").trimEnd().split("\r\n");
   assert.ok(part.length > 1 && part.slice(1).every(l => l.includes("انضم للاختبار")), "the file follows the filter on the screen");
   const play = (await owner.get("/api/admin/export?format=play")).data.toString("utf8").trimEnd().split("\r\n");
-  assert.ok(play.length > 1 && play.every(l => /^[\w.]+@example\.com$/.test(l)));
+  const kept = (await db.query("SELECT email FROM registrations WHERE status NOT IN ('pending', 'rejected') ORDER BY id")).rows.map(r => r.email);
+  assert.ok(play.every(l => /^[\w.]+@example\.com$/.test(l)));
+  assert.deepEqual(play, kept, "Play replaces its list on upload, so the file keeps the earlier testers and leaves out the rest");
   assert.equal((await owner.get("/api/admin/export?kind=visitors&format=exe")).status, 400);
 });

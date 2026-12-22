@@ -294,8 +294,8 @@ export function createApp({ db, env, fetcher = fetch, now = () => Date.now() }) 
 
   async function exportFile(request, who, url) {
     const format = url.searchParams.get("format"), stamp = when(now()).slice(0, 16).replace(/[ :]/g, "-");
-    if (format === "play") {          // what Play Console's tester list takes: one address on each line
-      const { rows } = await db.query("SELECT email FROM registrations WHERE status = 'approved' ORDER BY id");
+    if (format === "play") {          // one address on each line, no BOM. Play replaces its whole list on upload, so earlier testers must be in the file too
+      const { rows } = await db.query("SELECT email FROM registrations WHERE status IN ('approved', 'added', 'joined') ORDER BY id");
       await audit(request, "exported", `play: ${rows.length}`);
       return file(rows.map(r => r.email).join("\r\n") + (rows.length ? "\r\n" : ""), "text/csv; charset=utf-8", `play-testers-${stamp}.csv`);
     }
