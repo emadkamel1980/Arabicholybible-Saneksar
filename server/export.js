@@ -1,4 +1,5 @@
-// The report as a file: CSV, XLSX or PDF. Each gets { title, columns: [{title, width}], rows: [[text]] , note }.
+// The report as a file: CSV, XLSX or PDF. Each gets { lang, title, columns: [{title, width}], rows: [[text]], note }.
+// The first column is at the right in Arabic and at the left in English.
 import { fileURLToPath } from "node:url";
 import bidiFactory from "bidi-js";
 import { strToU8, zipSync } from "fflate";
@@ -21,7 +22,8 @@ export function toCsv({ columns, rows }) {
 const xml = text => text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const letters = n => n < 26 ? String.fromCharCode(65 + n) : letters(Math.floor(n / 26) - 1) + letters(n % 26);
 
-export function toXlsx({ title, columns, rows }) {
+export function toXlsx({ lang, title, columns, rows }) {
+  const rtl = lang !== "en";
   const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const cell = (text, r, c, style) => `<c r="${letters(c)}${r}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xml(text)}</t></is></c>`;
   const lines = [columns.map(c => c.title), ...rows].map((cells, i) =>
@@ -34,8 +36,8 @@ export function toXlsx({ title, columns, rows }) {
     "_rels/.rels": `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
     "xl/workbook.xml": `${HEAD}<workbook xmlns="${main}" xmlns:r="${rel}"><sheets><sheet name="${xml(title.slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${xml(title.slice(0, 31))}'!$A$1:$${letters(columns.length - 1)}$${rows.length + 1}</definedName></definedNames></workbook>`,
     "xl/_rels/workbook.xml.rels": `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`,
-    "xl/styles.xml": `${HEAD}<styleSheet xmlns="${main}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF5A1420"/></patternFill></fill></fills><borders count="2"><border/><border>${["left", "right", "top", "bottom"].map(border).join("")}</border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf><xf numFmtId="49" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf></cellXfs></styleSheet>`,
-    "xl/worksheets/sheet1.xml": `${HEAD}<worksheet xmlns="${main}"><dimension ref="${area}"/><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${columns.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c.width + 3}" customWidth="1"/>`).join("")}</cols><sheetData>${lines.join("")}</sheetData><autoFilter ref="${area}"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToHeight="0"/></worksheet>`,
+    "xl/styles.xml": `${HEAD}<styleSheet xmlns="${main}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF5A1420"/></patternFill></fill></fills><borders count="2"><border/><border>${["left", "right", "top", "bottom"].map(border).join("")}</border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="${rtl ? 2 : 1}"/></xf><xf numFmtId="49" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${rtl ? "right" : "left"}" vertical="center"/></xf></cellXfs></styleSheet>`,
+    "xl/worksheets/sheet1.xml": `${HEAD}<worksheet xmlns="${main}"><dimension ref="${area}"/><sheetViews><sheetView${rtl ? ' rightToLeft="1"' : ""} workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${columns.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c.width + 3}" customWidth="1"/>`).join("")}</cols><sheetData>${lines.join("")}</sheetData><autoFilter ref="${area}"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToHeight="0"/></worksheet>`,
   };
   return Buffer.from(zipSync(Object.fromEntries(Object.entries(files).map(([name, text]) => [name, strToU8(text)]))));
 }
@@ -65,7 +67,8 @@ function visualRuns(text) {
   });
 }
 
-export function toPdf({ title, columns, rows, note }) {
+export function toPdf({ lang, title, columns, rows, note }) {
+  const rtl = lang !== "en";
   const doc = new PDFDocument({ size: "A3", layout: "landscape", margin: 24, bufferPages: true, font: null, info: { Title: title, Creator: "Testers invitation" } });
   const chunks = [];
   doc.on("data", chunk => chunks.push(chunk));
@@ -74,6 +77,7 @@ export function toPdf({ title, columns, rows, note }) {
     doc.registerFont(`arabic${weight}`, fontFile(`NotoNaskhArabic-${weight}.ttf`)).registerFont(`latin${weight}`, fontFile(`ScheherazadeNew-${weight}.ttf`));
 
   const left = 24, right = doc.page.width - 24, bottom = doc.page.height - 34;
+  const start = rtl ? right : left, onward = rtl ? -1 : 1;          // where a line begins, and which way it goes on
   const scale = (right - left) / columns.reduce((sum, c) => sum + c.width, 0);
   const SIZE = 8.2, LINE = 12.5, PAD = 3.5;
 
@@ -105,9 +109,9 @@ export function toPdf({ title, columns, rows, note }) {
     if (!known.has(key)) known.set(key, runsOf(text).reduce((sum, run) => sum + run.width, 0));
     return known.get(key);
   };
-  function draw(line, x, y) {        // x is the right edge, y the line the letters stand on
+  function draw(line, x, y) {        // x is the edge that the line begins at, y the line the letters stand on
     const runs = runsOf(line);
-    let at = x - runs.reduce((sum, run) => sum + run.width, 0);
+    let at = rtl ? x - runs.reduce((sum, run) => sum + run.width, 0) : x;
     for (const run of runs) { useFont(run.text); doc.text(run.text, at, y, { ...WHOLE, baseline: "alphabetic" }); at += run.width; }
   }
   function wrapText(text, width) {
@@ -133,21 +137,21 @@ export function toPdf({ title, columns, rows, note }) {
     const height = Math.max(1, ...wrapped.map(lines => lines.length)) * LINE + 2 * PAD;
     if (y + height > bottom) return 0;
     if (head || shade) doc.rect(left, y, right - left, height).fill(head ? "#5A1420" : "#F8F4EC");
-    let x = right;
+    let x = start;
     wrapped.forEach((lines, i) => {
       const width = columns[i].width * scale;
       doc.fillColor(head ? "#FFFFFF" : "#222222");
-      lines.forEach((line, n) => draw(line, x - PAD, y + PAD + n * LINE + 8.6));
-      doc.rect(x - width, y, width, height).lineWidth(.4).stroke("#D3CABB");
-      x -= width;
+      lines.forEach((line, n) => draw(line, x + onward * PAD, y + PAD + n * LINE + 8.6));
+      doc.rect(rtl ? x - width : x, y, width, height).lineWidth(.4).stroke("#D3CABB");
+      x += onward * width;
     });
     return height;
   }
 
   style("Bold", 15, "#5A1420");
-  draw(title, right, 38);
+  draw(title, start, 38);
   style("Regular", 9, "#555555");
-  draw(note, right, 56);
+  draw(note, start, 56);
   const heads = columns.map(c => c.title);
   let y = 66;
   y += row(heads, y, { head: true });
@@ -166,7 +170,7 @@ export function toPdf({ title, columns, rows, note }) {
     doc.switchToPage(i);
     doc.page.margins.bottom = 0;     // the page number sits below the text area
     style("Regular", 8, "#777777");
-    draw(`صفحة ${i + 1} من ${pages}`, right, doc.page.height - 18);
+    draw(rtl ? `صفحة ${i + 1} من ${pages}` : `Page ${i + 1} of ${pages}`, start, doc.page.height - 18);
   }
   doc.end();
   return finished;

@@ -1,15 +1,37 @@
+import { AR, EN } from "./admin-text.js";
+
 const $ = id => document.getElementById(id);
-const ERRORS = {
-  wrong_login: "بيانات الدخول غير صحيحة.", wrong_setup_key: "مفتاح الإعداد غير صحيح.", already_set_up: "حساب الإدارة موجود بالفعل. أعد تحميل الصفحة لتسجيل الدخول.",
-  bad_username: "اسم المستخدم من 3 إلى 40 حرفاً: حروف وأرقام ونقطة وشرطة فقط.", password_short: "كلمة المرور 12 حرفاً على الأقل.", password_long: "كلمة المرور أطول من المسموح.",
-  password_simple: "كلمة المرور سهلة التخمين. اجمع بين الحروف والأرقام أو العلامات.", password_has_username: "لا تكتب اسم المستخدم داخل كلمة المرور.",
-  wrong_code: "الرمز غير صحيح. اكتب الرمز الظاهر الآن في التطبيق.", setup_expired: "انتهت مهلة هذه الخطوة. أعد تحميل الصفحة وابدأ من جديد.", wrong_password: "كلمة المرور الحالية غير صحيحة.",
-  not_configured: "الخادم لم يُجهز بعد: أضف DATABASE_URL وAPP_SECRET إلى متغيرات البيئة ثم أعد النشر.", network: "تعذر الاتصال بالخادم. تأكد من الإنترنت وحاول مرة أخرى.", server: "حدث خطأ في الخادم. حاول مرة أخرى.",
-};
+
+/* ---------- Language ---------- */
+
+const marked = [...document.querySelectorAll("[data-t]")], labelled = [...document.querySelectorAll("[data-label]")];
+for (const el of marked) AR[el.dataset.t] ??= el.textContent;          // the Arabic already in the page is the Arabic wording
+for (const el of labelled) AR[el.dataset.label] ??= el.getAttribute("aria-label");
+AR.qr = $("qr").alt;
+let lang = "ar";
+const t = (key, values = {}) => (lang === "en" ? EN : AR)[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+
+function setLanguage(next) {
+  lang = next;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+  document.title = ["title1", "title2", "title3"].map(key => t(key)).join(" ");
+  for (const el of marked) el.textContent = t(el.dataset.t);
+  for (const el of labelled) el.setAttribute("aria-label", t(el.dataset.label));
+  $("qr").alt = t("qr");
+  for (const line of document.querySelectorAll(".error")) line.textContent = "";
+  for (const button of document.querySelectorAll(".lang")) { button.textContent = lang === "en" ? "العربية" : "English"; button.lang = lang === "en" ? "ar" : "en"; }
+}
+for (const button of document.querySelectorAll(".lang")) button.addEventListener("click", async () => {
+  setLanguage(lang === "en" ? "ar" : "en");
+  try { localStorage.setItem("admin-lang", lang); } catch { /* private window */ }
+  if (!$("panel").hidden) await load(true);
+});
+
 let csrf = "", statuses = {};
 
 class Failure extends Error { constructor(code, data) { super(code); this.code = code; this.data = data; } }
-const words = error => error.code === "too_many" ? `محاولات كثيرة. حاول بعد ${error.data.minutes} دقيقة.` : ERRORS[error.code] ?? ERRORS.server;
+const words = error => error.code === "too_many" ? t("many", { n: error.data.minutes }) : t(`e_${error.code}` in EN ? `e_${error.code}` : "e_server");
 
 async function api(path, data) {
   let response;
@@ -51,7 +73,7 @@ onSubmit($("login-form"), async () => {
 
 let sealed = "", setupKey = "", signedIn = null;
 onSubmit($("setup-form"), async () => {
-  if ($("s-pass").value !== $("s-again").value) throw new Error("كلمتا المرور غير متطابقتين.");
+  if ($("s-pass").value !== $("s-again").value) throw new Error(t("mismatch"));
   setupKey = $("s-key").value.trim();
   const answer = await api("setup", { setupKey, username: $("s-user").value, password: $("s-pass").value });
   sealed = answer.sealed;
@@ -87,36 +109,44 @@ $("logout").addEventListener("click", async () => { await api("logout", {}).catc
 const view = { kind: "registrations", sort: "code", dir: "desc", page: 1 };
 const chosen = new Set();
 let latest = 0;
-const query = extra => new URLSearchParams({ ...Object.fromEntries(new FormData($("filters"))), ...view, ...extra });
+const query = extra => new URLSearchParams({ ...Object.fromEntries(new FormData($("filters"))), ...view, lang, ...extra });
 
-async function load() {
-  const turn = ++latest;
+/** Reads the report again. A change of language keeps what was selected. */
+async function load(same = false) {
+  const turn = ++latest, kept = same === true ? new Set(chosen) : new Set();
   $("report-error").textContent = "";
   try {
     const data = await api(`report?${query()}`);
-    if (turn === latest) paint(data);          // a slower, older answer must not replace a newer one
+    if (turn !== latest) return;          // a slower, older answer must not replace a newer one
+    paint(data);
+    for (const box of $("table").tBodies[0].querySelectorAll("input")) if (kept.has(Number(box.value))) { box.checked = true; pick(box); }
   } catch (error) { if (turn === latest) $("report-error").textContent = words(error); }
 }
 
 const make = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children); return node; };
 
-/** What the server names once: the strip of statuses that filters the report, and the list for changing several people. */
+/** The strip of statuses that filters the report, and the list for changing several people: made once, worded in the language of the answer. */
 function nameStatuses(names) {
   statuses = names;
-  $("by-status").append(...[["", "الكل"], ...Object.entries(names)].map(([key, name]) => {
-    const label = make("label", {}, make("input", { type: "radio", name: "status", value: key, defaultChecked: !key }), make("b"), make("span", { textContent: name }));
-    label.dataset.status = key || "all";
-    return label;
-  }));
-  $("bulk-status").append(...Object.entries(names).map(([key, name]) => new Option(name, key)));
-  $("bulk-status").value = "approved";
+  const strip = $("by-status"), list = $("bulk-status");
+  if (!list.options.length) {
+    for (const key of ["", ...Object.keys(names)]) {
+      const label = make("label", {}, make("input", { type: "radio", name: "status", value: key, defaultChecked: !key }), make("b"), make("span"));
+      label.dataset.status = key || "all";
+      strip.append(label);
+      if (key) list.append(new Option("", key));
+    }
+    list.value = "approved";
+  }
+  for (const label of strip.querySelectorAll("label")) label.querySelector("span").textContent = names[label.dataset.status] ?? t("all");
+  for (const option of list.options) option.text = names[option.value];
 }
 
-/* What a phone shows of each record before «كل البيانات» is pressed. A wide screen shows every column. */
+/* What a phone shows of each record before its button for all details is pressed. A wide screen shows every column. */
 const BRIEF = { registrations: ["code", "name", "email", "phone", "status", "created_at"], visitors: ["code", "created_at", "device", "place"] };
 
 function paint(data) {
-  if (!Object.keys(statuses).length) nameStatuses(data.statuses);
+  nameStatuses(data.statuses);
   const people = view.kind === "registrations", everyone = Object.values(data.counts).reduce((a, b) => a + b, 0);
   for (const tab of document.querySelectorAll("[role=tab]")) {
     const on = tab.dataset.kind === view.kind;
@@ -128,11 +158,11 @@ function paint(data) {
   $("by-status").hidden = $("bulk").hidden = $("bulk-apply").hidden = $("play").hidden = !people;
   for (const label of $("by-status").querySelectorAll("label")) label.querySelector("b").textContent = label.dataset.status === "all" ? everyone : data.counts[label.dataset.status] ?? 0;
   $("table").dataset.kind = view.kind;
-  $("total").textContent = `عدد السجلات: ${data.total}`;
+  $("total").textContent = t("total", { n: data.total });
   chosen.clear();
 
   const head = make("tr", { role: "row" }), all = document.createElement("input");
-  all.type = "checkbox"; all.id = "all"; all.setAttribute("aria-label", "اختيار كل سجلات هذه الصفحة");
+  all.type = "checkbox"; all.id = "all"; all.setAttribute("aria-label", t("pickAll"));
   all.addEventListener("change", () => { for (const box of $("table").tBodies[0].querySelectorAll("input")) { box.checked = all.checked; pick(box); } });
   head.append(make("th", { role: "columnheader" }, all));
   for (const column of data.columns) {
@@ -150,7 +180,7 @@ function paint(data) {
   $("table").tHead.replaceChildren(head);
   $("table").tBodies[0].replaceChildren(...data.rows.map(row => {
     const tr = make("tr", { role: "row" }), box = document.createElement("input");
-    box.type = "checkbox"; box.value = row.id; box.setAttribute("aria-label", `اختيار ${row.cells[0]}`);
+    box.type = "checkbox"; box.value = row.id; box.setAttribute("aria-label", t("pick", { x: row.cells[0] }));
     box.addEventListener("change", () => pick(box));
     tr.append(make("td", { role: "cell", className: "pick" }, box));
     row.cells.forEach((text, i) => {
@@ -162,16 +192,16 @@ function paint(data) {
       const select = document.createElement("select");
       select.append(...Object.entries(statuses).map(([key, name]) => new Option(name, key)));
       select.value = select.dataset.status = row.status;
-      select.setAttribute("aria-label", `حالة ${row.cells[1]}`);
+      select.setAttribute("aria-label", t("statusOf", { x: row.cells[1] }));
       select.addEventListener("change", () => setStatus([row.id], select.value));
       td.append(select);
     });
-    const more = make("button", { type: "button", className: "plain", textContent: "كل البيانات" });
+    const more = make("button", { type: "button", className: "plain", textContent: t("more") });
     more.setAttribute("aria-expanded", "false");
     more.addEventListener("click", () => {
       const open = tr.classList.toggle("open");
       more.setAttribute("aria-expanded", open);
-      more.textContent = open ? "إخفاء التفاصيل" : "كل البيانات";
+      more.textContent = t(open ? "less" : "more");
     });
     tr.append(make("td", { role: "cell", className: "more" }, more));
     return tr;
@@ -179,11 +209,11 @@ function paint(data) {
   document.querySelector("#report .scroll").hidden = !data.rows.length;
   $("empty").hidden = data.rows.length > 0;
   const filtered = [...new FormData($("filters")).values()].some(Boolean);
-  $("empty").querySelector("p").textContent = filtered ? "لا توجد سجلات تطابق البحث." : people ? "لم يسجل أحد بياناته بعد." : "لا يوجد زائرون لم يسجلوا بياناتهم.";
+  $("empty").querySelector("p").textContent = t(filtered ? "noMatch" : people ? "noPeople" : "noVisitors");
   const pages = Math.max(1, Math.ceil(data.total / data.size));
   if (view.page > pages) { view.page = pages; load(); return; }
   $("pages").hidden = pages < 2;
-  $("page").textContent = `صفحة ${view.page} من ${pages}`;
+  $("page").textContent = t("page", { n: view.page, of: pages });
   $("prev").disabled = view.page <= 1;
   $("next").disabled = view.page >= pages;
   countChosen();
@@ -197,7 +227,7 @@ function pick(box) {
 function countChosen() {
   $("chosen").hidden = !chosen.size;
   $("tools").hidden = chosen.size > 0;
-  $("chosen-count").textContent = `المختار: ${chosen.size}`;
+  $("chosen-count").textContent = t("chosen", { n: chosen.size });
 }
 
 async function setStatus(ids, status) {
@@ -209,7 +239,7 @@ async function setStatus(ids, status) {
 $("bulk-apply").addEventListener("click", () => setStatus([...chosen], $("bulk-status").value));
 $("bulk-delete").addEventListener("click", () => {
   const ids = [...chosen];
-  $("confirm-text").textContent = `سيُحذف ${ids.length} من السجلات بكل بياناتها. لا يمكن التراجع عن الحذف.`;
+  $("confirm-text").textContent = t("confirm", { n: ids.length });
   $("confirm").returnValue = "";
   $("confirm").showModal();
   $("confirm").addEventListener("close", async () => {
@@ -233,7 +263,7 @@ let typing;
 $("filters").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { view.page = 1; load(); }, 250); });
 $("filters").addEventListener("submit", event => event.preventDefault());
 $("filters").addEventListener("reset", () => setTimeout(() => { view.page = 1; load(); }));
-$("refresh").addEventListener("click", load);
+$("refresh").addEventListener("click", () => load());
 $("prev").addEventListener("click", () => { view.page--; load(); });
 $("next").addEventListener("click", () => { view.page++; load(); });
 
@@ -260,13 +290,12 @@ $("play").addEventListener("click", () => exportFile($("play"), "format=play"));
 
 /* ---------- Dialogs ---------- */
 
-const EVENTS = { login: "دخول", login_failed: "محاولة دخول فاشلة", logout: "خروج", admin_created: "إنشاء حساب الإدارة", setup_refused: "محاولة إعداد مرفوضة", password_changed: "تغيير كلمة المرور", deleted: "حذف سجلات", exported: "تصدير" };
 $("open-audit").addEventListener("click", async () => {
   try {
     const { rows } = await api("audit");
     $("audit").querySelector("tbody").replaceChildren(...rows.map(row => {
       const tr = document.createElement("tr");
-      for (const text of [row.at, EVENTS[row.event] ?? row.event, row.ip, row.device, row.detail]) { const b = document.createElement("bdi"); b.textContent = text; tr.insertCell().append(b); }
+      for (const text of [row.at, `log_${row.event}` in EN ? t(`log_${row.event}`) : row.event, row.ip, row.device, row.detail]) { const b = document.createElement("bdi"); b.textContent = text; tr.insertCell().append(b); }
       return tr;
     }));
     $("audit").showModal();
@@ -275,12 +304,14 @@ $("open-audit").addEventListener("click", async () => {
 $("open-password").addEventListener("click", () => { $("password-form").reset(); $("password-form").querySelector(".error").textContent = ""; $("password").showModal(); });
 $("password-close").addEventListener("click", () => $("password").close());
 onSubmit($("password-form"), async () => {
-  if ($("p-new").value !== $("p-again").value) throw new Error("كلمتا المرور غير متطابقتين.");
+  if ($("p-new").value !== $("p-again").value) throw new Error(t("mismatch"));
   await api("password", { current: $("p-now").value, password: $("p-new").value });
   $("password").close();
 });
 
 /* ---------- Start ---------- */
+
+try { if (localStorage.getItem("admin-lang") === "en") setLanguage("en"); } catch { /* private window */ }
 
 try {
   const state = await api("state");

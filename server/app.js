@@ -5,7 +5,7 @@ import { TECH } from "./db.js";
 import { describe, isBot } from "./device.js";
 import { toCsv, toPdf, toXlsx } from "./export.js";
 import { lookup, vpnState } from "./ipinfo.js";
-import { STATUSES, columnsOf, isReport, readReport, reportTitle, when } from "./report.js";
+import { columnsOf, isReport, isStatus, readReport, reportNote, reportTitle, statusesIn, when } from "./report.js";
 import * as sec from "./security.js";
 
 export const LINKS = {
@@ -254,6 +254,7 @@ export function createApp({ db, env, fetcher = fetch, now = () => Date.now() }) 
 
   const filterOf = url => Object.fromEntries(["q", "status", "vpn", "from", "to", "sort", "dir", "page"].map(k => [k, url.searchParams.get(k) ?? ""]));
   const kindOf = value => { if (!isReport(value)) throw new Refusal(400, "bad_request"); return value; };
+  const langOf = url => url.searchParams.get("lang") === "en" ? "en" : "ar";
   const idsOf = value => {
     const ids = Array.isArray(value) ? value.filter(id => Number.isInteger(id) && id > 0) : [];
     if (!ids.length || ids.length > 500) throw new Refusal(400, "bad_request");
@@ -261,18 +262,18 @@ export function createApp({ db, env, fetcher = fetch, now = () => Date.now() }) 
   };
 
   async function report(request, who, url) {
-    const kind = kindOf(url.searchParams.get("kind"));
+    const kind = kindOf(url.searchParams.get("kind")), lang = langOf(url);
     const [page, counts, visitors] = await Promise.all([
-      readReport(db, kind, { ...filterOf(url), size: 50 }),
+      readReport(db, kind, lang, { ...filterOf(url), size: 50 }),
       db.query("SELECT status, count(*)::int AS n FROM registrations GROUP BY status"),
       db.query("SELECT count(*)::int AS n FROM visitors r WHERE NOT EXISTS (SELECT 1 FROM registrations g WHERE g.visitor_id = r.id)"),
     ]);
-    return json({ ...page, size: 50, columns: columnsOf(kind), statuses: STATUSES, counts: Object.fromEntries(counts.rows.map(r => [r.status, r.n])), visitors: visitors.rows[0].n });
+    return json({ ...page, size: 50, columns: columnsOf(kind, lang), statuses: statusesIn(lang), counts: Object.fromEntries(counts.rows.map(r => [r.status, r.n])), visitors: visitors.rows[0].n });
   }
 
   async function setStatus(request) {
     const data = await body(request), ids = idsOf(data.ids);
-    if (!Object.hasOwn(STATUSES, data.status ?? "")) throw new Refusal(400, "bad_request");
+    if (!isStatus(data.status)) throw new Refusal(400, "bad_request");
     const { rows } = await db.query("UPDATE registrations SET status = $1, status_at = now() WHERE id = ANY($2::int[]) RETURNING id", [data.status, ids]);
     return json({ changed: rows.length });
   }
@@ -299,11 +300,11 @@ export function createApp({ db, env, fetcher = fetch, now = () => Date.now() }) 
       await audit(request, "exported", `play: ${rows.length}`);
       return file(rows.map(r => r.email).join("\r\n") + (rows.length ? "\r\n" : ""), "text/csv; charset=utf-8", `play-testers-${stamp}.csv`);
     }
-    const kind = kindOf(url.searchParams.get("kind"));
+    const kind = kindOf(url.searchParams.get("kind")), lang = langOf(url);
     const make = { csv: [toCsv, "text/csv; charset=utf-8"], xlsx: [toXlsx, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"], pdf: [toPdf, "application/pdf"] }[format];
     if (!make) throw new Refusal(400, "bad_request");
-    const { rows, total } = await readReport(db, kind, filterOf(url));
-    const data = await make[0]({ title: reportTitle(kind), columns: columnsOf(kind), rows: rows.map(r => r.cells), note: `عدد السجلات: ${total} · تاريخ التقرير: ${when(now()).slice(0, 16)} بتوقيت القاهرة` });
+    const { rows, total } = await readReport(db, kind, lang, filterOf(url));
+    const data = await make[0]({ lang, title: reportTitle(kind, lang), columns: columnsOf(kind, lang), rows: rows.map(r => r.cells), note: reportNote(lang, total, when(now()).slice(0, 16)) });
     await audit(request, "exported", `${kind} ${format}: ${total}`);
     return file(data, make[1], `${kind}-${stamp}.${format}`);
   }

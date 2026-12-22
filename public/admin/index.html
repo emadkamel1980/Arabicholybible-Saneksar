@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>إدارة دعوة الاختبار</title>
+<title>صفحة الإدارة الخاصة باختبار برنامجي الكتاب المقدس مع الأسفار القانونية والسنكسار باللغة العربية على منصة Google Play</title>
 <meta name="theme-color" content="#120B08">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/css/site.css">
@@ -12,133 +12,136 @@
 <script type="module" src="/js/admin.js"></script>
 </head>
 <body class="admin">
-<p id="wait" class="wait" role="status">جارٍ التحميل…</p>
+<p id="wait" class="wait" role="status" data-t="loading">جارٍ التحميل…</p>
 
 <main class="gate" id="login" hidden>
   <div class="scene">
+    <button class="lang" type="button" lang="en">English</button>
     <img src="/img/scene-1600.webp" srcset="/img/scene-960.webp 960w, /img/scene-1600.webp 1600w" sizes="(min-width: 900px) 58vw, 100vw" width="1600" height="794" alt="">
-    <h1>إدارة دعوة الاختبار</h1>
-    <p>تقارير المسجلين والزائرين لاختبار برنامجي الكتاب المقدس والسنكسار</p>
+    <h1 class="heading"><span data-t="title1">صفحة الإدارة الخاصة باختبار</span> <span data-t="title2">برنامجي الكتاب المقدس مع الأسفار القانونية والسنكسار باللغة العربية</span> <span data-t="title3">على منصة Google Play</span></h1>
+    <p data-t="about">تقارير المسجلين والزائرين</p>
   </div>
   <form class="card" id="login-form">
-    <h2>دخول الإدارة</h2>
-    <div class="field"><label for="l-user">اسم المستخدم</label><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required></div>
-    <div class="field"><label for="l-pass">كلمة المرور</label><input id="l-pass" type="password" autocomplete="current-password" dir="ltr" maxlength="200" required></div>
-    <div class="field"><label for="l-code">رمز التحقق</label><input id="l-code" dir="ltr" autocomplete="one-time-code" maxlength="24" required aria-describedby="l-hint">
-      <p class="hint" id="l-hint">6 أرقام من تطبيق المصادقة على هاتفك، أو أحد الرموز الاحتياطية.</p></div>
-    <button class="primary" type="submit">دخول</button>
+    <h2 data-t="signInTitle">دخول الإدارة</h2>
+    <div class="field"><label for="l-user" data-t="user">اسم المستخدم</label><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required></div>
+    <div class="field"><label for="l-pass" data-t="pass">كلمة المرور</label><input id="l-pass" type="password" autocomplete="current-password" dir="ltr" maxlength="200" required></div>
+    <div class="field"><label for="l-code" data-t="code">رمز التحقق</label><input id="l-code" dir="ltr" autocomplete="one-time-code" maxlength="24" required aria-describedby="l-hint">
+      <p class="hint" id="l-hint" data-t="codeHint">6 أرقام من تطبيق المصادقة على هاتفك، أو أحد الرموز الاحتياطية.</p></div>
+    <button class="primary" type="submit" data-t="signIn">دخول</button>
     <p class="error" role="alert"></p>
   </form>
 </main>
 
 <main class="gate" id="setup" hidden>
   <div class="scene">
+    <button class="lang" type="button" lang="en">English</button>
     <img src="/img/scene-1600.webp" srcset="/img/scene-960.webp 960w, /img/scene-1600.webp 1600w" sizes="(min-width: 900px) 58vw, 100vw" width="1600" height="794" alt="">
-    <h1>إدارة دعوة الاختبار</h1>
-    <p>تقارير المسجلين والزائرين لاختبار برنامجي الكتاب المقدس والسنكسار</p>
+    <h1 class="heading"><span data-t="title1">صفحة الإدارة الخاصة باختبار</span> <span data-t="title2">برنامجي الكتاب المقدس مع الأسفار القانونية والسنكسار باللغة العربية</span> <span data-t="title3">على منصة Google Play</span></h1>
+    <p data-t="about">تقارير المسجلين والزائرين</p>
   </div>
   <form class="card" id="setup-form">
-    <h2>إنشاء حساب الإدارة</h2>
-    <p class="hint">تُنفذ هذه الخطوة مرة واحدة فقط، ثم تُغلق نهائياً.</p>
-    <div class="field"><label for="s-key">مفتاح الإعداد (SETUP_KEY)</label><input id="s-key" type="password" dir="ltr" autocomplete="off" required></div>
-    <div class="field"><label for="s-user">اسم المستخدم</label><input id="s-user" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="40" required></div>
-    <div class="field"><label for="s-pass">كلمة المرور</label><input id="s-pass" type="password" dir="ltr" autocomplete="new-password" minlength="12" maxlength="200" required aria-describedby="s-hint">
-      <p class="hint" id="s-hint">12 حرفاً على الأقل، تجمع بين الحروف والأرقام أو العلامات.</p></div>
-    <div class="field"><label for="s-again">كلمة المرور مرة أخرى</label><input id="s-again" type="password" dir="ltr" autocomplete="new-password" maxlength="200" required></div>
-    <button class="primary" type="submit">التالي</button>
+    <h2 data-t="setupTitle">إنشاء حساب الإدارة</h2>
+    <p class="hint" data-t="setupOnce">تُنفذ هذه الخطوة مرة واحدة فقط، ثم تُغلق نهائياً.</p>
+    <div class="field"><label for="s-key" data-t="setupKey">مفتاح الإعداد (SETUP_KEY)</label><input id="s-key" type="password" dir="ltr" autocomplete="off" required></div>
+    <div class="field"><label for="s-user" data-t="user">اسم المستخدم</label><input id="s-user" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="40" required></div>
+    <div class="field"><label for="s-pass" data-t="pass">كلمة المرور</label><input id="s-pass" type="password" dir="ltr" autocomplete="new-password" minlength="12" maxlength="200" required aria-describedby="s-hint">
+      <p class="hint" id="s-hint" data-t="passHint">12 حرفاً على الأقل، تجمع بين الحروف والأرقام أو العلامات.</p></div>
+    <div class="field"><label for="s-again" data-t="passAgain">كلمة المرور مرة أخرى</label><input id="s-again" type="password" dir="ltr" autocomplete="new-password" maxlength="200" required></div>
+    <button class="primary" type="submit" data-t="next">التالي</button>
     <p class="error" role="alert"></p>
   </form>
   <form class="card" id="totp-form" hidden>
-    <h2>ربط تطبيق المصادقة</h2>
-    <p>افتح تطبيق Google Authenticator على هاتفك، واختر إضافة حساب، ثم صوّر هذا المربع.</p>
-    <p class="qr"><img id="qr" width="240" height="240" alt="مربع QR لإضافة الحساب إلى تطبيق المصادقة"></p>
-    <p class="hint">أو اكتب هذا المفتاح في التطبيق:</p>
+    <h2 data-t="totpTitle">ربط تطبيق المصادقة</h2>
+    <p data-t="totpHow">افتح تطبيق Google Authenticator على هاتفك، واختر إضافة حساب، ثم صوّر هذا المربع.</p>
+    <p class="qr"><img id="qr" width="240" height="240" alt="مربع QR لإضافة الحساب إلى تطبيق المصادقة" data-alt="qr"></p>
+    <p class="hint" data-t="totpType">أو اكتب هذا المفتاح في التطبيق:</p>
     <p><code id="totp" dir="ltr"></code></p>
-    <div class="field"><label for="s-code">الرمز الظاهر في التطبيق</label><input id="s-code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
-    <button class="primary" type="submit">تأكيد وإنشاء الحساب</button>
+    <div class="field"><label for="s-code" data-t="totpCode">الرمز الظاهر في التطبيق</label><input id="s-code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+    <button class="primary" type="submit" data-t="totpSend">تأكيد وإنشاء الحساب</button>
     <p class="error" role="alert"></p>
   </form>
   <section class="card" id="codes" hidden>
-    <h2>الرموز الاحتياطية</h2>
-    <p>احفظ هذه الرموز في مكان آمن الآن، فلن تظهر مرة أخرى. كل رمز يصلح للدخول مرة واحدة إذا فقدت هاتفك.</p>
+    <h2 data-t="codesTitle">الرموز الاحتياطية</h2>
+    <p data-t="codesHow">احفظ هذه الرموز في مكان آمن الآن، فلن تظهر مرة أخرى. كل رمز يصلح للدخول مرة واحدة إذا فقدت هاتفك.</p>
     <ul id="code-list" dir="ltr"></ul>
-    <button class="primary" type="button" id="codes-save">حفظ الرموز في ملف</button>
-    <button class="plain" type="button" id="codes-done">حفظتها، افتح صفحة الإدارة</button>
+    <button class="primary" type="button" id="codes-save" data-t="codesSave">حفظ الرموز في ملف</button>
+    <button class="plain" type="button" id="codes-done" data-t="codesDone">حفظتها، افتح صفحة الإدارة</button>
   </section>
 </main>
 
 <div id="panel" hidden>
   <header class="bar">
     <img class="band" src="/img/scene-960.webp" width="960" height="476" alt="">
-    <div class="name"><h1>إدارة دعوة الاختبار</h1><p><svg aria-hidden="true"><use href="/img/icons.svg?2#user"/></svg><bdi id="who"></bdi></p></div>
-    <nav aria-label="الحساب">
-      <button class="plain" type="button" id="open-audit"><svg aria-hidden="true"><use href="/img/icons.svg?2#history"/></svg><span>سجل الدخول</span></button>
-      <button class="plain" type="button" id="open-password"><svg aria-hidden="true"><use href="/img/icons.svg?2#key"/></svg><span>تغيير كلمة المرور</span></button>
-      <button class="plain" type="button" id="logout"><svg aria-hidden="true"><use href="/img/icons.svg?2#logout"/></svg><span>خروج</span></button>
+    <div class="name"><h1 class="heading"><span data-t="title1">صفحة الإدارة الخاصة باختبار</span> <span data-t="title2">برنامجي الكتاب المقدس مع الأسفار القانونية والسنكسار باللغة العربية</span> <span data-t="title3">على منصة Google Play</span></h1><p><svg aria-hidden="true"><use href="/img/icons.svg?2#user"/></svg><bdi id="who"></bdi></p></div>
+    <nav aria-label="الحساب" data-label="account">
+      <button class="plain" type="button" id="open-audit"><svg aria-hidden="true"><use href="/img/icons.svg?2#history"/></svg><span data-t="log">سجل الدخول</span></button>
+      <button class="plain" type="button" id="open-password"><svg aria-hidden="true"><use href="/img/icons.svg?2#key"/></svg><span data-t="changePass">تغيير كلمة المرور</span></button>
+      <button class="plain" type="button" id="logout"><svg aria-hidden="true"><use href="/img/icons.svg?2#logout"/></svg><span data-t="signOut">خروج</span></button>
+      <button class="lang" type="button" lang="en">English</button>
     </nav>
-    <div class="tabs" role="tablist" aria-label="التقارير">
-      <button type="button" role="tab" id="tab-registrations" data-kind="registrations" aria-controls="report"><svg aria-hidden="true"><use href="/img/icons.svg?2#users"/></svg>المسجلون <b></b></button>
-      <button type="button" role="tab" id="tab-visitors" data-kind="visitors" aria-controls="report"><svg aria-hidden="true"><use href="/img/icons.svg?2#eye"/></svg>زائرون لم يسجلوا <b></b></button>
+    <div class="tabs" role="tablist" aria-label="التقارير" data-label="reports">
+      <button type="button" role="tab" id="tab-registrations" data-kind="registrations" aria-controls="report"><svg aria-hidden="true"><use href="/img/icons.svg?2#users"/></svg><span data-t="tabPeople">المسجلون</span> <b></b></button>
+      <button type="button" role="tab" id="tab-visitors" data-kind="visitors" aria-controls="report"><svg aria-hidden="true"><use href="/img/icons.svg?2#eye"/></svg><span data-t="tabVisitors">زائرون لم يسجلوا</span> <b></b></button>
     </div>
   </header>
   <main class="work">
     <section id="report" role="tabpanel" aria-labelledby="tab-registrations">
       <form id="filters">
-        <fieldset class="states" id="by-status"><legend>حالة التسجيل</legend></fieldset>
+        <fieldset class="states" id="by-status"><legend data-t="status">حالة التسجيل</legend></fieldset>
         <div class="filters">
-          <label class="wide">بحث<span class="find"><svg aria-hidden="true"><use href="/img/icons.svg?2#search"/></svg><input id="q" name="q" type="search" maxlength="120" autocomplete="off"></span></label>
-          <label>استخدام VPN<select name="vpn"><option value="">الكل</option><option value="yes">نعم</option><option value="maybe">محتمل</option><option value="no">لا</option><option value="unknown">غير معروف</option></select></label>
-          <label>من تاريخ<input name="from" type="date"></label>
-          <label>إلى تاريخ<input name="to" type="date"></label>
-          <button class="plain" type="reset"><svg aria-hidden="true"><use href="/img/icons.svg?2#close"/></svg>مسح</button>
+          <label class="wide"><span data-t="search">بحث</span><span class="find"><svg aria-hidden="true"><use href="/img/icons.svg?2#search"/></svg><input id="q" name="q" type="search" maxlength="120" autocomplete="off"></span></label>
+          <label><span data-t="vpn">استخدام VPN</span><select name="vpn"><option value="" data-t="all">الكل</option><option value="yes" data-t="yes">نعم</option><option value="maybe" data-t="maybe">محتمل</option><option value="no" data-t="no">لا</option><option value="unknown" data-t="unknown">غير معروف</option></select></label>
+          <label><span data-t="from">من تاريخ</span><input name="from" type="date"></label>
+          <label><span data-t="to">إلى تاريخ</span><input name="to" type="date"></label>
+          <button class="plain" type="reset"><svg aria-hidden="true"><use href="/img/icons.svg?2#close"/></svg><span data-t="clear">مسح</span></button>
         </div>
       </form>
       <div class="tools" id="tools">
         <p id="total" role="status"></p>
-        <button class="plain" type="button" id="refresh"><svg aria-hidden="true"><use href="/img/icons.svg?2#refresh"/></svg>تحديث</button>
-        <div class="export" role="group" aria-label="تصدير التقرير المعروض">
-          <span><svg aria-hidden="true"><use href="/img/icons.svg?2#file"/></svg>تصدير التقرير</span>
+        <button class="plain" type="button" id="refresh"><svg aria-hidden="true"><use href="/img/icons.svg?2#refresh"/></svg><span data-t="refresh">تحديث</span></button>
+        <div class="export" role="group" aria-label="تصدير التقرير المعروض" data-label="exportShown">
+          <span><svg aria-hidden="true"><use href="/img/icons.svg?2#file"/></svg><b data-t="export">تصدير التقرير</b></span>
           <button type="button" data-format="csv">CSV</button><button type="button" data-format="xlsx">XLSX</button><button type="button" data-format="pdf">PDF</button>
         </div>
-        <button class="primary" type="button" id="play"><svg aria-hidden="true"><use href="/img/icons.svg?2#upload"/></svg>ملف بريد المختبرين لرفعه على Play</button>
+        <button class="primary" type="button" id="play"><svg aria-hidden="true"><use href="/img/icons.svg?2#upload"/></svg><span data-t="play">ملف بريد المختبرين لرفعه على Play</span></button>
       </div>
       <div class="tools chosen" id="chosen" hidden>
         <p id="chosen-count"></p>
-        <label id="bulk">تغيير الحالة إلى<select id="bulk-status"></select></label>
-        <button class="plain" type="button" id="bulk-apply">تطبيق</button>
-        <button class="plain danger" type="button" id="bulk-delete"><svg aria-hidden="true"><use href="/img/icons.svg?2#trash"/></svg>حذف</button>
+        <label id="bulk"><span data-t="bulk">تغيير الحالة إلى</span><select id="bulk-status"></select></label>
+        <button class="plain" type="button" id="bulk-apply" data-t="apply">تطبيق</button>
+        <button class="plain danger" type="button" id="bulk-delete"><svg aria-hidden="true"><use href="/img/icons.svg?2#trash"/></svg><span data-t="del">حذف</span></button>
       </div>
       <p class="error" id="report-error" role="alert"></p>
-      <div class="scroll" tabindex="0" role="region" aria-label="جدول التقرير"><table id="table" role="table"><thead role="rowgroup"></thead><tbody role="rowgroup"></tbody></table></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="جدول التقرير" data-label="table"><table id="table" role="table"><thead role="rowgroup"></thead><tbody role="rowgroup"></tbody></table></div>
       <div class="empty" id="empty" hidden><img src="/img/bible-256.png" width="256" height="256" alt=""><img src="/img/synaxarium-256.png" width="256" height="256" alt=""><p></p></div>
-      <nav class="pages" id="pages" aria-label="صفحات التقرير" hidden>
-        <button class="plain" type="button" id="prev">السابق</button><span id="page"></span><button class="plain" type="button" id="next">التالي</button>
+      <nav class="pages" id="pages" aria-label="صفحات التقرير" data-label="pages" hidden>
+        <button class="plain" type="button" id="prev" data-t="prev">السابق</button><span id="page"></span><button class="plain" type="button" id="next" data-t="nextPage">التالي</button>
       </nav>
     </section>
   </main>
 </div>
 
 <dialog id="audit" aria-labelledby="audit-title">
-  <h2 id="audit-title">سجل الدخول</h2>
-  <div class="scroll" tabindex="0"><table><thead><tr><th>الوقت</th><th>الحدث</th><th>IP</th><th>الجهاز</th><th>تفاصيل</th></tr></thead><tbody></tbody></table></div>
-  <form method="dialog"><button class="plain">إغلاق</button></form>
+  <h2 id="audit-title" data-t="log">سجل الدخول</h2>
+  <div class="scroll" tabindex="0"><table><thead><tr><th data-t="logTime">الوقت</th><th data-t="logEvent">الحدث</th><th>IP</th><th data-t="logDevice">الجهاز</th><th data-t="logDetail">تفاصيل</th></tr></thead><tbody></tbody></table></div>
+  <form method="dialog"><button class="plain" data-t="close">إغلاق</button></form>
 </dialog>
 
 <dialog id="password" aria-labelledby="password-title">
-  <h2 id="password-title">تغيير كلمة المرور</h2>
+  <h2 id="password-title" data-t="changePass">تغيير كلمة المرور</h2>
   <form id="password-form">
-    <div class="field"><label for="p-now">كلمة المرور الحالية</label><input id="p-now" type="password" dir="ltr" autocomplete="current-password" maxlength="200" required></div>
-    <div class="field"><label for="p-new">كلمة المرور الجديدة</label><input id="p-new" type="password" dir="ltr" autocomplete="new-password" minlength="12" maxlength="200" required></div>
-    <div class="field"><label for="p-again">الجديدة مرة أخرى</label><input id="p-again" type="password" dir="ltr" autocomplete="new-password" maxlength="200" required></div>
-    <button class="primary" type="submit">تغيير</button>
-    <button class="plain" type="button" id="password-close">إلغاء</button>
+    <div class="field"><label for="p-now" data-t="passNow">كلمة المرور الحالية</label><input id="p-now" type="password" dir="ltr" autocomplete="current-password" maxlength="200" required></div>
+    <div class="field"><label for="p-new" data-t="passNew">كلمة المرور الجديدة</label><input id="p-new" type="password" dir="ltr" autocomplete="new-password" minlength="12" maxlength="200" required></div>
+    <div class="field"><label for="p-again" data-t="passNewAgain">الجديدة مرة أخرى</label><input id="p-again" type="password" dir="ltr" autocomplete="new-password" maxlength="200" required></div>
+    <button class="primary" type="submit" data-t="change">تغيير</button>
+    <button class="plain" type="button" id="password-close" data-t="cancel">إلغاء</button>
     <p class="error" role="alert"></p>
   </form>
 </dialog>
 
 <dialog id="confirm" aria-labelledby="confirm-text">
   <p id="confirm-text"></p>
-  <form method="dialog"><button class="plain danger" value="yes"><svg aria-hidden="true"><use href="/img/icons.svg?2#trash"/></svg>حذف نهائي</button><button class="plain" value="no" autofocus>إلغاء</button></form>
+  <form method="dialog"><button class="plain danger" value="yes"><svg aria-hidden="true"><use href="/img/icons.svg?2#trash"/></svg><span data-t="delSure">حذف نهائي</span></button><button class="plain" value="no" autofocus data-t="cancel">إلغاء</button></form>
 </dialog>
 </body>
 </html>

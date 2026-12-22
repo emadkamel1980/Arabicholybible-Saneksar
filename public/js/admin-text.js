@@ -1,0 +1,35 @@
+// The admin page's wording. Arabic is the default and is also written in admin/index.html itself;
+// AR holds only what is not in the page, and admin.js adds the rest from there.
+export const EN = {
+  loading: "Loading…", title1: "Admin page for testing", title2: "the Holy Bible with the Deuterocanonical Books and Synaxarium apps in Arabic", title3: "on Google Play",
+  about: "Reports on the people who registered and the visitors",
+  signInTitle: "Admin sign-in", user: "Username", pass: "Password", code: "Verification code", codeHint: "The 6 digits from the authenticator app on your phone, or one of your recovery codes.", signIn: "Sign in",
+  setupTitle: "Create the admin account", setupOnce: "This step is done once only, and is then closed for good.", setupKey: "Setup key (SETUP_KEY)", passHint: "At least 12 characters, mixing letters with numbers or symbols.", passAgain: "Password again", next: "Next",
+  totpTitle: "Link the authenticator app", totpHow: "Open Google Authenticator on your phone, choose to add an account, and scan this square.", totpType: "Or type this key into the app:", totpCode: "The code shown in the app", totpSend: "Confirm and create the account", qr: "QR code that adds the account to the authenticator app",
+  codesTitle: "Recovery codes", codesHow: "Keep these codes somewhere safe now; they will not be shown again. Each one signs you in once if you lose your phone.", codesSave: "Save the codes to a file", codesDone: "I have saved them, open the admin page",
+  account: "Account", log: "Sign-in log", changePass: "Change password", signOut: "Sign out", reports: "Reports", tabPeople: "Registered", tabVisitors: "Visitors only",
+  status: "Status", all: "All", search: "Search", vpn: "VPN", yes: "Yes", maybe: "Possibly", no: "No", unknown: "Unknown", from: "From date", to: "To date", clear: "Clear",
+  refresh: "Refresh", export: "Export report", exportShown: "Export the report shown", play: "Testers' e-mail file to upload to Play", bulk: "Change status to", apply: "Apply", del: "Delete",
+  table: "Report table", pages: "Report pages", prev: "Previous", nextPage: "Next",
+  logTime: "Time", logEvent: "Event", logDevice: "Device", logDetail: "Details", close: "Close", passNow: "Current password", passNew: "New password", passNewAgain: "New password again", change: "Change", cancel: "Cancel", delSure: "Delete for good",
+  total: "Records: {n}", chosen: "Selected: {n}", page: "Page {n} of {of}", pickAll: "Select every record on this page", pick: "Select {x}", statusOf: "Status of {x}", more: "All details", less: "Hide details",
+  noMatch: "No records match the search.", noPeople: "Nobody has registered yet.", noVisitors: "There are no visitors who did not register.",
+  confirm: "Records to be deleted, with all their data: {n}. This cannot be undone.", mismatch: "The two passwords are not the same.", many: "Too many tries. Try again in {n} minutes.",
+  e_wrong_login: "The sign-in details are not correct.", e_wrong_setup_key: "The setup key is not correct.", e_already_set_up: "The admin account already exists. Reload the page to sign in.",
+  e_bad_username: "The username is 3 to 40 characters: letters, numbers, dots and dashes only.", e_password_short: "The password needs at least 12 characters.", e_password_long: "The password is longer than allowed.",
+  e_password_simple: "The password is easy to guess. Mix letters with numbers or symbols.", e_password_has_username: "Do not write the username inside the password.",
+  e_wrong_code: "The code is not correct. Type the one the app shows now.", e_setup_expired: "The time for this step ran out. Reload the page and start again.", e_wrong_password: "The current password is not correct.",
+  e_not_configured: "The server is not set up yet: add DATABASE_URL and APP_SECRET to the environment variables, then redeploy.", e_network: "Could not reach the server. Check the internet and try again.", e_server: "Something went wrong on the server. Try again.",
+  log_login: "Sign-in", log_login_failed: "Failed sign-in", log_logout: "Sign-out", log_admin_created: "Admin account created", log_setup_refused: "Setup refused", log_password_changed: "Password changed", log_deleted: "Records deleted", log_exported: "Export",
+};
+export const AR = {
+  total: "عدد السجلات: {n}", chosen: "المختار: {n}", page: "صفحة {n} من {of}", pickAll: "اختيار كل سجلات هذه الصفحة", pick: "اختيار {x}", statusOf: "حالة {x}", more: "كل البيانات", less: "إخفاء التفاصيل",
+  noMatch: "لا توجد سجلات تطابق البحث.", noPeople: "لم يسجل أحد بياناته بعد.", noVisitors: "لا يوجد زائرون لم يسجلوا بياناتهم.",
+  confirm: "سيُحذف {n} من السجلات بكل بياناتها. لا يمكن التراجع عن الحذف.", mismatch: "كلمتا المرور غير متطابقتين.", many: "محاولات كثيرة. حاول بعد {n} دقيقة.",
+  e_wrong_login: "بيانات الدخول غير صحيحة.", e_wrong_setup_key: "مفتاح الإعداد غير صحيح.", e_already_set_up: "حساب الإدارة موجود بالفعل. أعد تحميل الصفحة لتسجيل الدخول.",
+  e_bad_username: "اسم المستخدم من 3 إلى 40 حرفاً: حروف وأرقام ونقطة وشرطة فقط.", e_password_short: "كلمة المرور 12 حرفاً على الأقل.", e_password_long: "كلمة المرور أطول من المسموح.",
+  e_password_simple: "كلمة المرور سهلة التخمين. اجمع بين الحروف والأرقام أو العلامات.", e_password_has_username: "لا تكتب اسم المستخدم داخل كلمة المرور.",
+  e_wrong_code: "الرمز غير صحيح. اكتب الرمز الظاهر الآن في التطبيق.", e_setup_expired: "انتهت مهلة هذه الخطوة. أعد تحميل الصفحة وابدأ من جديد.", e_wrong_password: "كلمة المرور الحالية غير صحيحة.",
+  e_not_configured: "الخادم لم يُجهز بعد: أضف DATABASE_URL وAPP_SECRET إلى متغيرات البيئة ثم أعد النشر.", e_network: "تعذر الاتصال بالخادم. تأكد من الإنترنت وحاول مرة أخرى.", e_server: "حدث خطأ في الخادم. حاول مرة أخرى.",
+  log_login: "دخول", log_login_failed: "محاولة دخول فاشلة", log_logout: "خروج", log_admin_created: "إنشاء حساب الإدارة", log_setup_refused: "محاولة إعداد مرفوضة", log_password_changed: "تغيير كلمة المرور", log_deleted: "حذف سجلات", log_exported: "تصدير",
+};
