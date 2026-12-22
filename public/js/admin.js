@@ -26,7 +26,7 @@ async function api(path, data) {
 function show(name) {
   for (const id of ["wait", "login", "setup", "panel"]) $(id).hidden = id !== name;
   for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
-  if (name === "login") { csrf = ""; $("table").tBodies[0].replaceChildren(); $("l-user").focus(); }
+  if (name === "login") { csrf = ""; $("table").tBodies[0].replaceChildren(); $("l-user").focus({ preventScroll: true }); }
 }
 
 /** Runs a form's work with its button held and its error line kept. */
@@ -98,35 +98,46 @@ async function load() {
   } catch (error) { if (turn === latest) $("report-error").textContent = words(error); }
 }
 
-function options(select, first) {
-  const value = select.value;
-  select.replaceChildren(...(first ? [new Option(first, "")] : []), ...Object.entries(statuses).map(([key, name]) => new Option(name, key)));
-  select.value = value || (first ? "" : "approved");
+const make = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children); return node; };
+
+/** What the server names once: the strip of statuses that filters the report, and the list for changing several people. */
+function nameStatuses(names) {
+  statuses = names;
+  $("by-status").append(...[["", "الكل"], ...Object.entries(names)].map(([key, name]) => {
+    const label = make("label", {}, make("input", { type: "radio", name: "status", value: key, defaultChecked: !key }), make("b"), make("span", { textContent: name }));
+    label.dataset.status = key || "all";
+    return label;
+  }));
+  $("bulk-status").append(...Object.entries(names).map(([key, name]) => new Option(name, key)));
+  $("bulk-status").value = "approved";
 }
 
+/* What a phone shows of each record before «كل البيانات» is pressed. A wide screen shows every column. */
+const BRIEF = { registrations: ["code", "name", "email", "phone", "status", "created_at"], visitors: ["code", "created_at", "device", "place"] };
+
 function paint(data) {
-  if (!Object.keys(statuses).length) { statuses = data.statuses; options($("f-status"), "الكل"); options($("bulk-status")); }
-  const people = view.kind === "registrations";
-  for (const tab of document.querySelectorAll("[data-kind]")) {
+  if (!Object.keys(statuses).length) nameStatuses(data.statuses);
+  const people = view.kind === "registrations", everyone = Object.values(data.counts).reduce((a, b) => a + b, 0);
+  for (const tab of document.querySelectorAll("[role=tab]")) {
     const on = tab.dataset.kind === view.kind;
     tab.setAttribute("aria-selected", on);
     tab.tabIndex = on ? 0 : -1;
-    tab.querySelector("b").textContent = tab.dataset.kind === "registrations" ? Object.values(data.counts).reduce((a, b) => a + b, 0) : data.visitors;
+    tab.querySelector("b").textContent = tab.dataset.kind === "registrations" ? everyone : data.visitors;
   }
   $("report").setAttribute("aria-labelledby", `tab-${view.kind}`);
   $("by-status").hidden = $("bulk").hidden = $("bulk-apply").hidden = $("play").hidden = !people;
-  for (const option of $("f-status").options) if (option.value) option.text = `${statuses[option.value]} (${data.counts[option.value] ?? 0})`;
+  for (const label of $("by-status").querySelectorAll("label")) label.querySelector("b").textContent = label.dataset.status === "all" ? everyone : data.counts[label.dataset.status] ?? 0;
+  $("table").dataset.kind = view.kind;
   $("total").textContent = `عدد السجلات: ${data.total}`;
   chosen.clear();
 
-  const head = document.createElement("tr"), all = document.createElement("input");
+  const head = make("tr", { role: "row" }), all = document.createElement("input");
   all.type = "checkbox"; all.id = "all"; all.setAttribute("aria-label", "اختيار كل سجلات هذه الصفحة");
   all.addEventListener("change", () => { for (const box of $("table").tBodies[0].querySelectorAll("input")) { box.checked = all.checked; pick(box); } });
-  head.append(document.createElement("th"));
-  head.firstChild.append(all);
+  head.append(make("th", { role: "columnheader" }, all));
   for (const column of data.columns) {
     const th = document.createElement("th"), button = document.createElement("button");
-    th.scope = "col";
+    th.scope = "col"; th.role = "columnheader";
     button.type = "button"; button.textContent = column.title;
     if (view.sort === column.key) th.setAttribute("aria-sort", view.dir === "asc" ? "ascending" : "descending");
     button.addEventListener("click", () => {
@@ -138,13 +149,16 @@ function paint(data) {
   }
   $("table").tHead.replaceChildren(head);
   $("table").tBodies[0].replaceChildren(...data.rows.map(row => {
-    const tr = document.createElement("tr"), box = document.createElement("input");
+    const tr = make("tr", { role: "row" }), box = document.createElement("input");
     box.type = "checkbox"; box.value = row.id; box.setAttribute("aria-label", `اختيار ${row.cells[0]}`);
     box.addEventListener("change", () => pick(box));
-    tr.insertCell().append(box);
+    tr.append(make("td", { role: "cell", className: "pick" }, box));
     row.cells.forEach((text, i) => {
-      const td = tr.insertCell();
-      if (data.columns[i].key !== "status") { const span = document.createElement("bdi"); span.textContent = text; td.append(span); return; }
+      const { key, title } = data.columns[i], td = make("td", { role: "cell" });
+      Object.assign(td.dataset, { key, title });
+      if (!BRIEF[view.kind].includes(key)) td.classList.add("extra");
+      tr.append(td);
+      if (key !== "status") { td.append(make("bdi", { textContent: text })); return; }
       const select = document.createElement("select");
       select.append(...Object.entries(statuses).map(([key, name]) => new Option(name, key)));
       select.value = select.dataset.status = row.status;
@@ -152,12 +166,20 @@ function paint(data) {
       select.addEventListener("change", () => setStatus([row.id], select.value));
       td.append(select);
     });
+    const more = make("button", { type: "button", className: "plain", textContent: "كل البيانات" });
+    more.setAttribute("aria-expanded", "false");
+    more.addEventListener("click", () => {
+      const open = tr.classList.toggle("open");
+      more.setAttribute("aria-expanded", open);
+      more.textContent = open ? "إخفاء التفاصيل" : "كل البيانات";
+    });
+    tr.append(make("td", { role: "cell", className: "more" }, more));
     return tr;
   }));
   document.querySelector("#report .scroll").hidden = !data.rows.length;
   $("empty").hidden = data.rows.length > 0;
   const filtered = [...new FormData($("filters")).values()].some(Boolean);
-  $("empty").textContent = filtered ? "لا توجد سجلات تطابق البحث." : people ? "لم يسجل أحد بياناته بعد." : "لا يوجد زائرون لم يسجلوا بياناتهم.";
+  $("empty").querySelector("p").textContent = filtered ? "لا توجد سجلات تطابق البحث." : people ? "لم يسجل أحد بياناته بعد." : "لا يوجد زائرون لم يسجلوا بياناتهم.";
   const pages = Math.max(1, Math.ceil(data.total / data.size));
   if (view.page > pages) { view.page = pages; load(); return; }
   $("pages").hidden = pages < 2;
@@ -174,6 +196,7 @@ function pick(box) {
 }
 function countChosen() {
   $("chosen").hidden = !chosen.size;
+  $("tools").hidden = chosen.size > 0;
   $("chosen-count").textContent = `المختار: ${chosen.size}`;
 }
 
@@ -198,11 +221,11 @@ $("bulk-delete").addEventListener("click", () => {
   }, { once: true });
 });
 
-for (const tab of document.querySelectorAll("[data-kind]")) {
-  tab.addEventListener("click", () => { Object.assign(view, { kind: tab.dataset.kind, sort: "code", dir: "desc", page: 1 }); $("f-status").value = ""; load(); });
+for (const tab of document.querySelectorAll("[role=tab]")) {
+  tab.addEventListener("click", () => { Object.assign(view, { kind: tab.dataset.kind, sort: "code", dir: "desc", page: 1 }); $("by-status").querySelector("input").checked = true; $("table").parentElement.scrollTo(0, 0); load(); });
   tab.addEventListener("keydown", event => {
     if (!/^Arrow(Left|Right)$/.test(event.key)) return;
-    const other = document.querySelector(`[data-kind]:not(#${tab.id})`);
+    const other = document.querySelector(`[role=tab]:not(#${tab.id})`);
     other.focus(); other.click();
   });
 }
