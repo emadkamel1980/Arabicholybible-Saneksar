@@ -67,9 +67,12 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 [dir="rtl"] .links a { text-align: right; }
 .keep { margin: 1.1rem 0; }
 .ways { display: grid; gap: 1.1rem; }
-.way { display: flex; flex-wrap: wrap; gap: .55rem; }
-.way h3 { flex-basis: 100%; margin: 0; font: 700 1.0625rem var(--body); }
-.way button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex: 1 1 7.2rem; min-height: 48px; padding: 0 .8rem; border: 1px solid var(--edge); border-radius: 10px; background: transparent; color: var(--text); font: 1rem var(--body); cursor: pointer; }
+.way { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .55rem; }
+.way h3 { grid-column: 1 / -1; margin: 0; font: 700 1.0625rem var(--body); }
+.way button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; grid-column: span 3; min-height: 48px; padding: 0 .4rem; border: 1px solid var(--edge); border-radius: 10px; background: transparent; color: var(--text); font: 1rem var(--body); cursor: pointer; }
+.way.five button:nth-of-type(-n + 3) { grid-column: span 2; }
+[lang="en"] .way.five button:nth-of-type(-n + 3) { gap: .3rem; font-size: .875rem; }
+[lang="en"] .way.five button:nth-of-type(-n + 3) svg { width: 19px; height: 19px; }
 .way button:hover { border-color: var(--gold); color: var(--gold); }
 .way button:disabled { opacity: .55; cursor: wait; }
 svg { width: 22px; height: 22px; flex: none; fill: currentColor; }
@@ -103,6 +106,10 @@ footer h2 { margin: 0 0 .5rem; font: 700 1.5rem/1.5 var(--title); color: var(--g
 .doc p, .doc ul { margin: .3rem 0 .8rem; }
 .doc hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--line); }
 
+@media (max-width: 379px) {
+  .way.five button:nth-of-type(-n + 2) { grid-column: span 3; }
+  .way.five button:nth-of-type(3) { grid-column: span 6; }
+}
 @media (min-width: 900px) {
   main { grid-template-columns: 1.15fr 1fr; gap: 3rem; margin-top: -2.5rem; }
   .card { padding: 1.8rem 1.8rem 2rem; }

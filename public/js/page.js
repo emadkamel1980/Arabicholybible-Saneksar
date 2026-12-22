@@ -1,4 +1,5 @@
 import { SOCIAL } from "./config.js";
+import { picturePdf } from "./pdf.js";
 import { AR, EN } from "./text.js";
 
 const $ = id => document.getElementById(id);
@@ -130,14 +131,16 @@ const asText = () => `${t("shareText")}\n\n${t("bibleName")}\n${links.bible}\n\n
 
 const load = src => new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = src; });
 
-/** The box with both icons, names and links, as a PNG. */
-async function draw() {
-  const W = 1080, H = 780, rtl = lang === "ar";
+/** The box with both icons, names and links, drawn on a canvas; and where each app's part of it lies. */
+const W = 1080, H = 780, areaOf = i => ({ x: 40, y: 412 + i * 178, width: W - 80, height: 158 });
+async function draw(scale = 1) {
+  const rtl = lang === "ar";
   const [scene, bible, synaxarium] = await Promise.all([load("/img/scene-960.webp"), load("/img/bible-256.png"), load("/img/synaxarium-256.png"),
     document.fonts.load("700 44px Amiri", t("bibleName"))]);
   const canvas = document.createElement("canvas");
-  canvas.width = W; canvas.height = H;
+  canvas.width = W * scale; canvas.height = H * scale;
   const c = canvas.getContext("2d");
+  c.scale(scale, scale);
   c.fillStyle = "#120B08"; c.fillRect(0, 0, W, H);
   c.drawImage(scene, 0, 90, 960, 370, 0, 0, W, 416);
   const shade = c.createLinearGradient(0, 120, 0, 416);
@@ -147,9 +150,9 @@ async function draw() {
   c.textAlign = "center"; c.fillStyle = "#EDBE63"; c.font = "700 46px Amiri, serif";
   c.fillText(t("pictureTitle"), W / 2, 372);
   [[bible, t("bibleName"), links.bible], [synaxarium, t("synaxName"), links.synaxarium]].forEach(([icon, name, link], i) => {
-    const y = 412 + i * 178;
+    const { x: left, y, width, height } = areaOf(i);
     c.fillStyle = "#1E1410"; c.strokeStyle = "#4A362A"; c.lineWidth = 2;
-    c.beginPath(); c.roundRect(40, y, W - 80, 158, 24); c.fill(); c.stroke();
+    c.beginPath(); c.roundRect(left, y, width, height, 24); c.fill(); c.stroke();
     c.drawImage(icon, rtl ? W - 40 - 24 - 112 : 64, y + 23, 112, 112);
     const x = rtl ? W - 200 : 200;
     c.textAlign = rtl ? "right" : "left";
@@ -158,11 +161,17 @@ async function draw() {
     c.direction = "ltr";
     c.fillStyle = "#EDBE63"; c.font = "27px 'Segoe UI', Roboto, sans-serif"; c.fillText(link.replace("https://", ""), x, y + 120, W - 260);
   });
-  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("no picture")), "image/png"));
+  return canvas;
+}
+const blobOf = (canvas, type, quality) => new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("no picture")), type, quality));
+/** The same picture on a PDF page, twice as fine for zooming and printing. Pressing an app's box opens its link. */
+async function drawPdf() {
+  const canvas = await draw(2), jpeg = new Uint8Array(await (await blobOf(canvas, "image/jpeg", .93)).arrayBuffer());
+  return picturePdf({ jpeg, pixels: canvas, width: W, height: H, title: t("pictureTitle"), lang, areas: [links.bible, links.synaxarium].map((url, i) => ({ ...areaOf(i), url })) });
 }
 // Made as soon as the links show: phones let a page share or copy only straight after a touch.
 function preparePicture() {
-  const made = picture = draw();
+  const made = picture = draw().then(canvas => blobOf(canvas, "image/png"));
   made.catch(() => { if (picture === made) picture = null; });
   return made;
 }
@@ -191,6 +200,12 @@ async function copyText() {
 const actions = {
   "whatsapp": () => { open(`https://wa.me/?text=${encodeURIComponent(asText())}`, "_blank", "noopener"); return ""; },
   "save-text": () => { save(textFile(), `${NAME}.txt`); return "saved"; },
+  "save-text-pdf": async () => {          // made beforehand by tools/make-links-pdf.js: real Arabic text needs its fonts
+    const file = await fetch(`/files/links-${lang}.pdf`);
+    if (!file.ok) return "fail";
+    save(await file.blob(), `${NAME}-text.pdf`);
+    return "saved";
+  },
   "copy-text": async () => await copyText() ? "copied" : "noCopy",
   "share-text": async () => {
     if (!navigator.share) { save(textFile(), `${NAME}.txt`); return "noShare"; }
@@ -198,6 +213,7 @@ const actions = {
     return "";
   },
   "save-image": async () => { save(await image(), `${NAME}.png`); return "saved"; },
+  "save-image-pdf": async () => { save(await drawPdf(), `${NAME}-picture.pdf`); return "saved"; },
   "share-image": async () => {
     const blob = await image(), file = new File([blob], `${NAME}.png`, { type: "image/png" });
     if (!navigator.canShare?.({ files: [file] })) { save(blob, file.name); return "noShare"; }
@@ -227,7 +243,7 @@ for (const [key, name] of Object.entries(NAMES)) {
   if (!/^https:\/\//.test(SOCIAL[key] ?? "")) continue;
   const a = document.createElement("a");
   a.className = key; a.href = SOCIAL[key]; a.target = "_blank"; a.rel = "noopener"; a.title = name; a.setAttribute("aria-label", name);
-  a.innerHTML = `<svg aria-hidden="true"><use href="/img/icons.svg#${key}"/></svg>`;
+  a.innerHTML = `<svg aria-hidden="true"><use href="/img/icons.svg?2#${key}"/></svg>`;
   $("social").append(a);
   $("social").hidden = false;
 }

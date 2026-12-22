@@ -21,7 +21,7 @@ export const EN = {
   errMany: "Too many tries. Please try again in {n} minutes.", maybe: "Did you mean {x}?",
   doneTitle: "Your details are registered. Thank you!", doneSub: "The two apps' links (in testing)",
   keep: "Keep the download links to use later, for installing both apps after your details are approved, along with the e-mail registered on Google Play and used on your device.",
-  asText: "The links as text", asImage: "The links as a picture", share: "Share", save: "Save", copy: "Copy", whatsapp: "WhatsApp",
+  asText: "The links as text", asImage: "The links as a picture", share: "Share", save: "Save", savePdf: "Save PDF", copy: "Copy", whatsapp: "WhatsApp",
   copied: "Copied.", saved: "Saved to your device's downloads.", noShare: "This browser cannot share it, so it was saved to your device instead.",
   noCopy: "This browser cannot copy it. Use Save instead.", fail: "That did not work. Please try another way.",
   devTitle: "Contact and support", devName: "Eng. Emad Kamel Abdou Iskander", devRole: "Developer of both apps",

@@ -11,6 +11,7 @@
     "dev": "node tools/dev.js",
     "demo": "node tools/dev.js --demo",
     "test": "node --test --experimental-test-isolation=none test/*.test.js",
+    "links-pdf": "node tools/make-links-pdf.js",
     "secrets": "node tools/make-secrets.js"
   },
   "dependencies": {
