@@ -74,7 +74,7 @@ input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; margin: 0; ac
 .filters { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: .8rem; }
 .filters label { display: grid; justify-content: stretch; gap: .2rem; min-width: 0; font: .875rem var(--body); color: var(--soft); }
 .filters .wide { grid-column: 1 / -1; }
-.filters input { min-height: 44px; margin: 0; padding: 0 .8rem; font-size: 1rem; }
+.filters input { min-width: 0; min-height: 44px; margin: 0; padding: 0 .8rem; font-size: 1rem; }
 .filters input[type="date"] { font-family: var(--latin); }
 .find { position: relative; display: block; }
 .find svg { position: absolute; top: 12px; inset-inline-start: .8rem; width: 20px; height: 20px; color: var(--soft); pointer-events: none; }
@@ -155,7 +155,7 @@ td select { width: auto; min-width: 11rem; min-height: 38px; font-size: .9375rem
   .states label { padding: .7rem 1.1rem .65rem; font-size: .9375rem; }
   .states b { font-size: 1.875rem; }
   .filters { display: flex; flex-wrap: wrap; }
-  .filters label { flex: 0 1 10rem; }
+  .filters label { flex: 0 1 10.6rem; }
   .filters .wide { flex: 1 1 16rem; }
   .tools .primary { margin-inline-start: auto; }
   #report .scroll { max-height: max(420px, calc(100vh - 210px)); }
