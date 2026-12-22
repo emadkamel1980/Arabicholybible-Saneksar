@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>إدارة دعوة الاختبار</title>
+<meta name="theme-color" content="#120B08">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/admin.css">
+<script type="module" src="/js/admin.js"></script>
+</head>
+<body class="admin">
+<p id="wait" class="wait" role="status">جارٍ التحميل…</p>
+
+<main class="gate" id="login" hidden>
+  <form class="card" id="login-form">
+    <h1>دخول الإدارة</h1>
+    <div class="field"><label for="l-user">اسم المستخدم</label><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required></div>
+    <div class="field"><label for="l-pass">كلمة المرور</label><input id="l-pass" type="password" autocomplete="current-password" dir="ltr" maxlength="200" required></div>
+    <div class="field"><label for="l-code">رمز التحقق</label><input id="l-code" dir="ltr" autocomplete="one-time-code" maxlength="24" required aria-describedby="l-hint">
+      <p class="hint" id="l-hint">6 أرقام من تطبيق المصادقة على هاتفك، أو أحد الرموز الاحتياطية.</p></div>
+    <button class="primary" type="submit">دخول</button>
+    <p class="error" role="alert"></p>
+  </form>
+</main>
+
+<main class="gate" id="setup" hidden>
+  <form class="card" id="setup-form">
+    <h1>إنشاء حساب الإدارة</h1>
+    <p class="hint">تُنفذ هذه الخطوة مرة واحدة فقط، ثم تُغلق نهائياً.</p>
+    <div class="field"><label for="s-key">مفتاح الإعداد (SETUP_KEY)</label><input id="s-key" type="password" dir="ltr" autocomplete="off" required></div>
+    <div class="field"><label for="s-user">اسم المستخدم</label><input id="s-user" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="40" required></div>
+    <div class="field"><label for="s-pass">كلمة المرور</label><input id="s-pass" type="password" dir="ltr" autocomplete="new-password" minlength="12" maxlength="200" required aria-describedby="s-hint">
+      <p class="hint" id="s-hint">12 حرفاً على الأقل، تجمع بين الحروف والأرقام أو العلامات.</p></div>
+    <div class="field"><label for="s-again">كلمة المرور مرة أخرى</label><input id="s-again" type="password" dir="ltr" autocomplete="new-password" maxlength="200" required></div>
+    <button class="primary" type="submit">التالي</button>
+    <p class="error" role="alert"></p>
+  </form>
+  <form class="card" id="totp-form" hidden>
+    <h1>ربط تطبيق المصادقة</h1>
+    <p>افتح تطبيق Google Authenticator على هاتفك، واختر إضافة حساب، ثم صوّر هذا المربع.</p>
+    <p class="qr"><img id="qr" width="240" height="240" alt="مربع QR لإضافة الحساب إلى تطبيق المصادقة"></p>
+    <p class="hint">أو اكتب هذا المفتاح في التطبيق:</p>
+    <p><code id="totp" dir="ltr"></code></p>
+    <div class="field"><label for="s-code">الرمز الظاهر في التطبيق</label><input id="s-code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+    <button class="primary" type="submit">تأكيد وإنشاء الحساب</button>
+    <p class="error" role="alert"></p>
+  </form>
+  <section class="card" id="codes" hidden>
+    <h1>الرموز الاحتياطية</h1>
+    <p>احفظ هذه الرموز في مكان آمن الآن، فلن تظهر مرة أخرى. كل رمز يصلح للدخول مرة واحدة إذا فقدت هاتفك.</p>
+    <ul id="code-list" dir="ltr"></ul>
+    <button class="primary" type="button" id="codes-save">حفظ الرموز في ملف</button>
+    <button class="plain" type="button" id="codes-done">حفظتها، افتح صفحة الإدارة</button>
+  </section>
+</main>
+
+<div id="panel" hidden>
+  <header class="bar">
+    <h1>إدارة دعوة الاختبار</h1>
+    <nav aria-label="الحساب">
+      <span id="who"></span>
+      <button class="plain" type="button" id="open-audit">سجل الدخول</button>
+      <button class="plain" type="button" id="open-password">تغيير كلمة المرور</button>
+      <button class="plain" type="button" id="logout">خروج</button>
+    </nav>
+  </header>
+  <main class="work">
+    <div class="tabs" role="tablist" aria-label="التقارير">
+      <button type="button" role="tab" id="tab-registrations" data-kind="registrations" aria-controls="report">المسجلون <b></b></button>
+      <button type="button" role="tab" id="tab-visitors" data-kind="visitors" aria-controls="report">زائرون لم يسجلوا <b></b></button>
+    </div>
+    <section id="report" role="tabpanel" aria-labelledby="tab-registrations">
+      <form class="filters" id="filters">
+        <label class="wide">بحث<input id="q" name="q" type="search" maxlength="120" autocomplete="off"></label>
+        <label id="by-status">حالة التسجيل<select name="status" id="f-status"><option value="">الكل</option></select></label>
+        <label>استخدام VPN<select name="vpn"><option value="">الكل</option><option value="yes">نعم</option><option value="maybe">محتمل</option><option value="no">لا</option><option value="unknown">غير معروف</option></select></label>
+        <label>من تاريخ<input name="from" type="date"></label>
+        <label>إلى تاريخ<input name="to" type="date"></label>
+        <button class="plain" type="reset">مسح</button>
+      </form>
+      <div class="tools">
+        <p id="total" role="status"></p>
+        <button class="plain" type="button" id="refresh">تحديث</button>
+        <div class="export" role="group" aria-label="تصدير التقرير المعروض">
+          <span>تصدير التقرير</span>
+          <button class="plain" type="button" data-format="csv">CSV</button><button class="plain" type="button" data-format="xlsx">XLSX</button><button class="plain" type="button" data-format="pdf">PDF</button>
+        </div>
+        <button class="plain" type="button" id="play">ملف بريد المعتمدين لرفعه على Play</button>
+      </div>
+      <div class="chosen" id="chosen" hidden>
+        <span id="chosen-count"></span>
+        <label id="bulk">تغيير الحالة إلى<select id="bulk-status"></select></label>
+        <button class="plain" type="button" id="bulk-apply">تطبيق</button>
+        <button class="plain danger" type="button" id="bulk-delete">حذف</button>
+      </div>
+      <p class="error" id="report-error" role="alert"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="جدول التقرير"><table id="table"><thead></thead><tbody></tbody></table></div>
+      <p class="empty" id="empty" hidden></p>
+      <nav class="pages" id="pages" aria-label="صفحات التقرير" hidden>
+        <button class="plain" type="button" id="prev">السابق</button><span id="page"></span><button class="plain" type="button" id="next">التالي</button>
+      </nav>
+    </section>
+  </main>
+</div>
+
+<dialog id="audit" aria-labelledby="audit-title">
+  <h2 id="audit-title">سجل الدخول</h2>
+  <div class="scroll" tabindex="0"><table><thead><tr><th>الوقت</th><th>الحدث</th><th>IP</th><th>الجهاز</th><th>تفاصيل</th></tr></thead><tbody></tbody></table></div>
+  <form method="dialog"><button class="plain">إغلاق</button></form>
+</dialog>
+
+<dialog id="password" aria-labelledby="password-title">
+  <h2 id="password-title">تغيير كلمة المرور</h2>
+  <form id="password-form">
+    <div class="field"><label for="p-now">كلمة المرور الحالية</label><input id="p-now" type="password" dir="ltr" autocomplete="current-password" maxlength="200" required></div>
+    <div class="field"><label for="p-new">كلمة المرور الجديدة</label><input id="p-new" type="password" dir="ltr" autocomplete="new-password" minlength="12" maxlength="200" required></div>
+    <div class="field"><label for="p-again">الجديدة مرة أخرى</label><input id="p-again" type="password" dir="ltr" autocomplete="new-password" maxlength="200" required></div>
+    <button class="primary" type="submit">تغيير</button>
+    <button class="plain" type="button" id="password-close">إلغاء</button>
+    <p class="error" role="alert"></p>
+  </form>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-text">
+  <p id="confirm-text"></p>
+  <form method="dialog"><button class="plain danger" value="yes">حذف نهائي</button><button class="plain" value="no" autofocus>إلغاء</button></form>
+</dialog>
+</body>
+</html>

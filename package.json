@@ -1,0 +1,26 @@
+{
+  "name": "arabicholybible-saneksar-testers",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Invitation page and admin reports for testing the Arabic Holy Bible and Synaxarium Android apps",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node tools/dev.js",
+    "demo": "node tools/dev.js --demo",
+    "test": "node --test --experimental-test-isolation=none test/*.test.js",
+    "secrets": "node tools/make-secrets.js"
+  },
+  "dependencies": {
+    "bidi-js": "^1.1.0",
+    "fflate": "^0.8.4",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
+  }
+}
