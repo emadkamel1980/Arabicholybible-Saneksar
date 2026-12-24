@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Invitation page and admin reports for testing the Arabic Holy Bible and Synaxarium Android apps",
+  "description": "Invitation pages and admin reports for testing the Arabic Holy Bible and Synaxarium apps on Android, iPhone and iPad",
   "engines": {
     "node": "22.x"
   },

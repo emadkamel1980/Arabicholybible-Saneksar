@@ -29,6 +29,16 @@ test("a visit, time on the page, then a registration", async () => {
   assert.equal(calls.length, 1, "one address is looked up once");
 });
 
+test("moving between the pages keeps one visitor and the site they came from", async () => {
+  const { db, client } = await site();
+  const me = client();
+  await me.post("/api/visit", { referrer: "https://l.facebook.com/x" });              // the first page
+  await me.post("/api/visit", { referrer: "https://invite.test/" });                  // then the Android page
+  await me.post("/api/register", { ...PERSON, referrer: "https://invite.test/" });
+  const { rows } = await db.query("SELECT v.visits, v.referrer AS came, r.referrer FROM visitors v LEFT JOIN registrations r ON r.visitor_id = v.id");
+  assert.deepEqual(rows, [{ visits: 1, came: "l.facebook.com", referrer: "l.facebook.com" }]);
+});
+
 test("the same address registers once, and nobody is told", async () => {
   const { db, client } = await site();
   const a = await client().post("/api/register", PERSON);

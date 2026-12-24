@@ -1,8 +1,10 @@
 # دعوة اختبار برنامجي الكتاب المقدس والسنكسار
 
-صفحة دعوة ثنائية اللغة لتسجيل المختبرين، وصفحة إدارية بتقارير المسجلين والزائرين.
+صفحات دعوة ثنائية اللغة لمختبري Android وiPhone وiPad، وصفحة إدارية بتقارير المسجلين والزائرين.
 
-- الموقع: https://arabicholybible-saneksar.vercel.app/
+- الصفحة الرئيسية (اختيار نظام الهاتف): https://arabicholybible-saneksar.vercel.app/
+- صفحة Android (التسجيل ثم روابط Google Play): https://arabicholybible-saneksar.vercel.app/android/
+- صفحة iPhone وiPad (روابط TestFlight دون تسجيل): https://arabicholybible-saneksar.vercel.app/ios/
 - الإدارة: https://arabicholybible-saneksar.vercel.app/admin/
 
 ## تشغيل الموقع على Vercel (مرة واحدة)
@@ -21,6 +23,8 @@
 - **لغة الإدارة:** زر English / العربية أعلى الصفحة يبدّلها فوراً، ومعها التقارير وملفات التصدير. النصوص في `public/js/admin-text.js` وعناوين التقارير في `server/report.js`.
 - **التصدير:** ملفات CSV وXLSX وPDF تتبع البحث والفرز المعروضين. لتصدير كل السجلات اضغط «مسح» أولاً.
 - **ملفا PDF للروابط كنص:** في `public/files/`. بعد تغيير الروابط أو أسمائها نفّذ `npm run links-pdf`.
+- **رابطا TestFlight:** في `public/ios/index.html`، وتتأكد منهما الاختبارات في `test/pages.test.js`.
+- **نصوص الصفحات:** العربية داخل كل صفحة، والإنجليزية في `public/js/text.js`.
 - **روابط التواصل الاجتماعي:** تُكتب في `public/js/config.js`، والأيقونة التي بلا رابط لا تظهر.
 - **فقدان الهاتف وكل الرموز الاحتياطية:** نفّذ `DELETE FROM admins;` في محرر SQL لقاعدة البيانات، ثم أنشئ الحساب من جديد. لا تتأثر التقارير.
 
@@ -41,9 +45,9 @@ npm test
 
 | المجلد | المحتوى |
 |---|---|
-| `public/` | صفحة الدعوة، وسياسة الخصوصية، وصفحة الإدارة |
+| `public/` | صفحات الدعوة الثلاث، وسياسة الخصوصية، وصفحة الإدارة |
 | `server/` | المسارات والأمان وقاعدة البيانات والتقارير والتصدير |
 | `api/` | نقطة الدخول على Vercel |
 | `tools/` | الخادم المحلي، وتوليد القيم السرية، ورسم الصورة المدمجة |
 
-الخطوط مرخصة برخصة OFL (في `public/fonts/licenses`)، والأيقونات من Simple Icons (CC0) وLucide (ISC).
+الخطوط مرخصة برخصة OFL (في `public/fonts/licenses`)، والأيقونات من Simple Icons (CC0) وLucide (ISC). شعارا Google Play وApp Store علامتان تجاريتان لشركتي Google وApple.

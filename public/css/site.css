@@ -27,6 +27,7 @@ a { color: var(--gold); }
 .hero::after { content: ""; position: absolute; inset: 60% 0 0; background: linear-gradient(transparent, var(--page) 88%); pointer-events: none; }
 .lang { position: absolute; top: max(.9rem, env(safe-area-inset-top)); inset-inline-end: .9rem; z-index: 1; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--gold); border-radius: 22px; background: rgb(18 11 8 / .8); color: var(--gold); font: 1rem var(--latin); cursor: pointer; }
 .lang:hover { background: var(--gold); color: var(--page); }
+.home { inset-inline: .9rem auto; display: inline-flex; align-items: center; font-family: var(--body); text-decoration: none; }
 
 main { position: relative; max-width: 1080px; margin: 0 auto; padding: .6rem 1.15rem 3rem; display: grid; gap: 2rem; }
 .letter p { margin: 0 0 1rem; max-width: 62ch; }
@@ -55,6 +56,37 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .primary { width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--gold); color: #24160A; font: 700 1.1875rem var(--body); cursor: pointer; }
 .primary:hover { background: #F7D184; }
 .primary:disabled { opacity: .65; cursor: wait; }
+a.primary { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .4rem 1rem; line-height: 1.5; text-align: center; text-decoration: none; }
+
+/* The first page: the scene whole, the words under it, and a way in for each kind of phone */
+.intro main { max-width: 800px; gap: 1.2rem; text-align: center; }
+.intro .letter p { max-width: none; margin-bottom: 0; }
+.intro h1 { margin: 0; }
+.intro .lead { color: var(--soft); }
+.intro .app { padding: 0; border: 0; }
+.intro .app b { font-size: clamp(1.4rem, 5.2vw, 1.8rem); }
+.intro .call { margin-top: 1rem; font-weight: 700; text-wrap: balance; }
+.stores { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; scroll-margin-top: 1rem; }
+.stores a { height: 100%; display: flex; flex-direction: column; align-items: center; padding: 1.3rem .7rem 1.1rem; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--text); text-decoration: none; }
+.stores a:hover { border-color: var(--gold); }
+.stores img { width: clamp(64px, 19vw, 88px); height: auto; }
+.stores b { margin: .7rem 0 .3rem; font: 600 1.1875rem/1.4 var(--latin); }
+.stores span { margin-bottom: .8rem; line-height: 1.75; text-wrap: balance; }
+.stores em { margin-top: auto; width: 100%; padding: .55rem .3rem; border-radius: 10px; background: var(--gold); color: #24160A; font: 700 1rem/1.6 var(--body); }
+.stores a:hover em { background: #F7D184; }
+
+/* The iPhone and iPad page: what to install, in order. On a phone the steps come before the rest of the words. */
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+.steps > li { counter-increment: step; padding: 1.2rem 0 1.4rem; border-top: 1px solid var(--line); }
+.steps > li:first-child { padding-top: 0; border: 0; }
+.steps h3 { display: flex; align-items: center; gap: .7rem; margin: 0 0 .5rem; font: 700 1.25rem/1.6 var(--body); }
+.steps h3::before { content: counter(step); flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold); font: 600 1.0625rem/1 var(--latin); }
+.steps p { margin: 0 0 .8rem; }
+.steps .stay { color: var(--gold); font-weight: 700; }
+.get { display: flex; align-items: center; gap: 1rem; margin-bottom: .9rem; }
+.get img { flex: none; }
+.get p { margin: 0; }
+.card > .hint:last-child { padding-top: 1rem; border-top: 1px solid var(--line); }
 
 .done:focus { outline: none; }
 .done .sub { margin: 0 0 .9rem; color: var(--soft); }
@@ -113,5 +145,11 @@ footer h2 { margin: 0 0 .5rem; font: 700 1.5rem/1.5 var(--title); color: var(--g
 @media (min-width: 900px) {
   main { grid-template-columns: 1.15fr 1fr; gap: 3rem; margin-top: -2.5rem; }
   .card { padding: 1.8rem 1.8rem 2rem; }
+  .ios main { grid-template-rows: auto 1fr; row-gap: 0; }
+  .ios .card { grid-column: 2; grid-row: 1 / 3; }
+  .intro main { grid-template-columns: minmax(0, 1fr); }
+  .intro .hero picture { display: block; max-width: min(1080px, 96vh); margin: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+  .intro h1 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+  .intro .lead { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

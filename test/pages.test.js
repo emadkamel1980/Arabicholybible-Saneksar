@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { access, readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { AR, EN } from "../public/js/text.js";
+
+const site = new URL("../public/", import.meta.url);
+const PAGES = { "": "introTitle", "android/": "title", "ios/": "iosTitle" };
+const read = path => readFile(new URL(`${path}index.html`, site), "utf8");
+
+test("every wording of the three pages has its English, and its Arabic is the same wherever it is repeated", async () => {
+  const seen = { ...AR };
+  for (const [path, title] of Object.entries(PAGES)) {
+    const html = await read(path);
+    assert.ok(html.includes(`data-title="${title}"`), path);
+    assert.ok(EN[title], title);
+    for (const [, key, arabic] of html.matchAll(/data-t="(\w+)"[^>]*>([^<]*)</g)) {
+      assert.ok(EN[key], `${path}: ${key}`);
+      assert.equal(arabic, seen[key] ??= arabic, `${path}: ${key}`);
+    }
+  }
+});
+
+test("each page has its own address, and every file and page it names is there", async () => {
+  for (const path of Object.keys(PAGES)) {
+    const html = await read(path);
+    for (const name of ['rel="canonical" href', 'property="og:url" content']) assert.ok(html.includes(`${name}="https://arabicholybible-saneksar.vercel.app/${path}"`), `${path}: ${name}`);
+    for (const [, file] of html.matchAll(/(?:href|src)="\/([^"#?]*)/g)) await access(new URL(/\/$|^$/.test(file) ? `${file}index.html` : file, site));
+  }
+});
+
+test("the first page leads to both pages, and the iPhone page to TestFlight and both apps", async () => {
+  const links = html => [...html.slice(html.indexOf("<main>"), html.indexOf("</main>")).matchAll(/<a [^>]*href="([^"]*)"/g)].map(m => m[1]);
+  assert.deepEqual(links(await read("")), ["/android/", "/ios/"]);
+  assert.deepEqual(links(await read("ios/")), ["https://apps.apple.com/app/testflight/id899247664", "https://testflight.apple.com/join/JgesfvDr", "https://testflight.apple.com/join/BF8SjMnU"]);
+});

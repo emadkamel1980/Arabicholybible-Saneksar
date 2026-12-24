@@ -62,7 +62,7 @@ export function createApp({ db, env, fetcher = fetch, now = () => Date.now() }) 
   const audit = (request, event, detail = "") =>
     db.query("INSERT INTO audit(event, ip, agent, detail) VALUES ($1, $2, $3, $4)", [event, ipOf(request), agentOf(request), detail]);
 
-  /* ---------- The invitation page ---------- */
+  /* ---------- The invitation pages ---------- */
 
   async function technical(request, info) {
     const ip = ipOf(request);
@@ -79,27 +79,28 @@ export function createApp({ db, env, fetcher = fetch, now = () => Date.now() }) 
     };
   }
 
+  /** Keeps the site a person came from: moving between the pages here has none, and must not wipe it. */
   async function saveVisitor(request, data, tech) {
     const lang = data.lang === "en" ? "en" : "ar", values = TECH.map(c => tech[c] ?? "");
     const vid = readCookie(request, VISITOR);
     if (/^[\w-]{20,60}$/.test(vid)) {
       const { rows } = await db.query(
         `UPDATE visitors SET visits = visits + CASE WHEN seen_at < now() - interval '30 minutes' THEN 1 ELSE 0 END,
-           seen_at = now(), lang = $2, ${TECH.map((c, i) => `${c} = $${i + 3}`).join(", ")} WHERE vid = $1 RETURNING id`,
+           seen_at = now(), lang = $2, ${TECH.map((c, i) => `${c} = ${c === "referrer" ? `COALESCE(NULLIF($${i + 3}, ''), referrer)` : `$${i + 3}`}`).join(", ")} WHERE vid = $1 RETURNING id, referrer`,
         [sec.sha256(vid), lang, ...values]);
-      if (rows[0]) return { id: rows[0].id };
+      if (rows[0]) return rows[0];
     }
     const fresh = sec.randomToken(24);
     const { rows } = await db.query(
       `INSERT INTO visitors(vid, lang, ${TECH.join(", ")}) VALUES ($1, $2, ${TECH.map((_, i) => `$${i + 3}`).join(", ")}) RETURNING id`,
       [sec.sha256(fresh), lang, ...values]);
-    return { id: rows[0].id, headers: { "set-cookie": cookie(VISITOR, fresh, { seconds: 180 * 86400 }) } };
+    return { id: rows[0].id, referrer: tech.referrer, headers: { "set-cookie": cookie(VISITOR, fresh, { seconds: 180 * 86400 }) } };
   }
 
   async function visit(request) {
     const data = await body(request);
     if (isBot(agentOf(request))) return json({ ok: true });
-    await limit("visit", ipOf(request), 200, 60);
+    await limit("visit", ipOf(request), 400, 60);          // two pages for most people
     const { headers } = await saveVisitor(request, data, await technical(request, data));
     return json({ ok: true }, 200, headers);
   }
@@ -137,7 +138,7 @@ export function createApp({ db, env, fetcher = fetch, now = () => Date.now() }) 
       await db.query(
         `INSERT INTO registrations(visitor_id, name, email, email_key, phone, lang, ${TECH.join(", ")})
          VALUES ($1, $2, $3, $4, $5, $6, ${TECH.map((_, i) => `$${i + 7}`).join(", ")}) ON CONFLICT (email_key) DO NOTHING`,
-        [visitor.id, name, email, key, phone || null, data.lang === "en" ? "en" : "ar", ...TECH.map(c => tech[c] ?? "")]);
+        [visitor.id, name, email, key, phone || null, data.lang === "en" ? "en" : "ar", ...TECH.map(c => (c === "referrer" ? visitor.referrer : tech[c]) ?? "")]);
     return json({ ok: true, links: LINKS }, 200, visitor.headers);
   }
 

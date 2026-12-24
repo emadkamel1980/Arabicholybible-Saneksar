@@ -1,5 +1,5 @@
-// The page's wording. Arabic is the default and is also written in index.html itself, so it shows before any script runs;
-// AR holds only what is not in the page, and page.js adds the rest from there.
+// The pages' wording. Arabic is the default and is also written in the pages themselves, so it shows before any script runs;
+// AR holds only what is not in a page, and common.js adds the rest from there.
 export const EN = {
   title: "Invitation to test the Holy Bible and Synaxarium apps",
   skip: "Skip to the form",
@@ -28,6 +28,26 @@ export const EN = {
   call: "Call", sms: "Message", wa: "WhatsApp", mail: "E-mail", social: "Social media pages", privacy: "Privacy policy",
   shareText: "The testing links of two Android apps:", bibleName: "The Holy Bible with the Deuterocanonical Books", synaxName: "The Synaxarium",
   pictureTitle: "Two apps to test on Android phones", heroAlt: "The Holy Bible beside a lit candle, and the Synaxarium beside an hourglass",
+  home: "Home page",
+  // The first page
+  introTitle: "Download the Holy Bible and the Synaxarium", skipStores: "Skip to choosing your phone's system",
+  introInvite: "An invitation to download", introApp2: "and the Synaxarium",
+  introShare: "Share in the blessing of this work by trying both apps on Google Play and the App Store",
+  ifAndroid: "If your phone runs Android", goAndroid: "Android phone",
+  ifIos: "If your phone runs iOS", goIos: "iPhone or iPad",
+  // The iPhone and iPad page
+  iosTitle: "Try the Holy Bible and Synaxarium on iPhone and iPad", skipSteps: "Skip to the download steps",
+  iosBefore: "The test is on iPhone and iPad, before the apps' public release on the App Store.",
+  iosTry: "Use both apps to browse and search, and try their settings. Your testing helps to find any error before the apps reach everyone.",
+  iosNotes: "To send a comment, take a screenshot inside the app and send it through TestFlight, or use any of the support channels at the bottom of this page.",
+  iosSteps: "Download steps",
+  tfTitle: "First, download TestFlight",
+  tfWhat: "TestFlight is a free app from Apple for trying apps before they are published on the App Store. It also brings you new versions and sends your comments.",
+  tfMust: "It must be on your device before the next two steps: the two apps cannot be installed without it for now.",
+  tfGet: "Download TestFlight",
+  iosBible: "Install the Holy Bible", getBible: "Download the Holy Bible", iosSynax: "Install the Synaxarium", getSynax: "Download the Synaxarium",
+  iosHow: "Open the link, press Accept, then Install.",
+  iosNeeds: "iOS 16, iPadOS 16 or later is needed. Open this page on the iPhone or iPad you will test on.",
 };
 export const AR = {
   title: "دعوة لاختبار برنامجي الكتاب المقدس والسنكسار",

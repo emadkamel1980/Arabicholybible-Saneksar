@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title="title">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دعوة لاختبار برنامجي الكتاب المقدس والسنكسار</title>
+<meta name="description" content="دعوة لتجربة برنامجي الكتاب المقدس مع الأسفار القانونية الثانية والسنكسار باللغة العربية على هواتف الأندرويد قبل النشر العام على Google Play.">
+<meta name="theme-color" content="#120B08">
+<link rel="canonical" href="https://arabicholybible-saneksar.vercel.app/android/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arabicholybible-saneksar.vercel.app/android/">
+<meta property="og:title" content="دعوة لاختبار برنامجي الكتاب المقدس والسنكسار">
+<meta property="og:description" content="سلام ونعمة.. دعوة لتجربة البرنامجين على هواتف الأندرويد قبل النشر العام.">
+<meta property="og:image" content="https://arabicholybible-saneksar.vercel.app/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/img/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preload" href="/fonts/amiri-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<script type="module" src="/js/android.js"></script>
+</head>
+<body>
+<a class="skip" href="#register" data-t="skip">انتقل إلى التسجيل</a>
+<header class="hero">
+  <picture>
+    <source type="image/webp" srcset="/img/scene-960.webp 960w, /img/scene-1600.webp 1600w, /img/scene-2400.webp 2400w" sizes="(min-width: 1500px) 1500px, 100vw">
+    <img src="/img/scene-1600.jpg" width="1600" height="794" alt="الكتاب المقدس بجوار شمعة مضيئة، وكتاب السنكسار بجوار ساعة رملية" data-alt="heroAlt" fetchpriority="high">
+  </picture>
+  <a class="lang home" href="/" data-page data-t="home">الصفحة الرئيسية</a>
+  <button class="lang" type="button" id="lang" lang="en" data-t="other">English</button>
+</header>
+
+<main>
+  <section class="letter">
+    <p class="greeting" data-t="greeting">سلام ونعمة..</p>
+    <h1>
+      <span class="lead" data-t="invite">دعوة لتجربة برنامجي</span>
+      <span class="app"><b data-t="app1">الكتاب المقدس مع الأسفار القانونية الثانية</b> <small data-t="app1sub">باللغة العربية</small></span>
+      <span class="app"><b data-t="app2">السنكسار</b> <small data-t="app2sub">به تذكارات الكنيسة القبطية على مدار السنة، باللغة العربية</small></span>
+    </h1>
+    <p data-t="before">وذلك على هواتف الأندرويد قبل النشر العام.</p>
+    <p data-t="p1">انضمامك وتجربتك للبرنامجين خلال الفترة التجريبية المطلوبة من منصة Google Play ستدعم وصول البرنامجين لمرحلة النشر العام على المنصة خلال وقت قريب عن المعتاد.</p>
+    <p class="stay" data-t="p2">من فضلك ابقَ منضماً لمدة 14 يوماً على الأقل ولا تترك الاختبار.</p>
+    <p data-t="p3">واستخدم البرنامجين في التصفح والبحث، واستخدم الإعدادات المختلفة، واذكر أي ملاحظات تراها للتحديث أو التطوير وأرسلها عبر أي من قنوات الدعم المشار لها بأسفل الصفحة.</p>
+    <p data-t="p4">تجربتك تهمني لاستمرارية هذا النوع من الخدمات البرمجية، ولأخذ بركة العمل وتصميم وتطوير خدمات برمجية دينية أخرى.</p>
+  </section>
+
+  <section class="card" id="register" aria-labelledby="form-title">
+    <h2 id="form-title" data-t="formTitle">سجّل بياناتك</h2>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="name"><span data-t="name">الاسم</span> <em data-t="required">أساسي</em></label>
+        <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-error">
+        <p class="error" id="name-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="email"><span data-t="email">البريد الإلكتروني (E-mail)</span> <em data-t="required">أساسي</em></label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" dir="ltr" placeholder="name@gmail.com" required aria-describedby="email-hint email-error">
+        <p class="hint" id="email-hint" data-t="emailHint">المسجل عليه حساب Google Play على هاتفك</p>
+        <button class="maybe" type="button" id="maybe" hidden></button>
+        <p class="error" id="email-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="phone"><span data-t="phone">رقم هاتف عليه WhatsApp</span> <em data-t="optional">اختياري</em></label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" dir="ltr" placeholder="+20 1X XXXX XXXX" aria-describedby="phone-error">
+        <p class="error" id="phone-error" role="alert"></p>
+      </div>
+      <div class="trap" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <button class="primary" type="submit" id="send" data-t="send">تسجيل البيانات</button>
+      <p class="error" id="form-error" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card done" id="done" tabindex="-1" aria-labelledby="done-title" hidden>
+    <h2 id="done-title" data-t="doneTitle">تم تسجيل بياناتك، شكراً لك!</h2>
+    <p class="sub" data-t="doneSub">رابطا البرنامجين (في مرحلة الاختبار)</p>
+    <ul class="links">
+      <li><img src="/img/bible-256.png" width="72" height="72" alt=""><div><b data-t="app1">الكتاب المقدس مع الأسفار القانونية الثانية</b><a id="link-bible" dir="ltr" rel="noopener" target="_blank"></a></div></li>
+      <li><img src="/img/synaxarium-256.png" width="72" height="72" alt=""><div><b data-t="app2">السنكسار</b><a id="link-synaxarium" dir="ltr" rel="noopener" target="_blank"></a></div></li>
+    </ul>
+    <p class="keep" data-t="keep">احتفظ بروابط التحميل لاستخدامها لاحقاً في تنزيل البرنامجين بعد اعتماد بياناتك وبريدك الإلكتروني المسجل على Google Play المستخدم على جهازك.</p>
+    <div class="ways">
+      <div class="way five" role="group" aria-labelledby="as-text">
+        <h3 id="as-text" data-t="asText">الروابط كنص</h3>
+        <button type="button" data-do="share-text"><svg aria-hidden="true"><use href="/img/icons.svg?2#share"/></svg><span data-t="share">مشاركة</span></button>
+        <button type="button" data-do="whatsapp"><svg aria-hidden="true"><use href="/img/icons.svg?2#whatsapp"/></svg><span data-t="whatsapp">واتساب</span></button>
+        <button type="button" data-do="copy-text"><svg aria-hidden="true"><use href="/img/icons.svg?2#copy"/></svg><span data-t="copy">نسخ</span></button>
+        <button type="button" data-do="save-text"><svg aria-hidden="true"><use href="/img/icons.svg?2#save"/></svg><span data-t="save">حفظ</span></button>
+        <button type="button" data-do="save-text-pdf"><svg aria-hidden="true"><use href="/img/icons.svg?2#file"/></svg><span data-t="savePdf">حفظ PDF</span></button>
+      </div>
+      <div class="way" role="group" aria-labelledby="as-image">
+        <h3 id="as-image" data-t="asImage">الروابط كصورة</h3>
+        <button type="button" data-do="share-image"><svg aria-hidden="true"><use href="/img/icons.svg?2#share"/></svg><span data-t="share">مشاركة</span></button>
+        <button type="button" data-do="copy-image"><svg aria-hidden="true"><use href="/img/icons.svg?2#copy"/></svg><span data-t="copy">نسخ</span></button>
+        <button type="button" data-do="save-image"><svg aria-hidden="true"><use href="/img/icons.svg?2#save"/></svg><span data-t="save">حفظ</span></button>
+        <button type="button" data-do="save-image-pdf"><svg aria-hidden="true"><use href="/img/icons.svg?2#file"/></svg><span data-t="savePdf">حفظ PDF</span></button>
+      </div>
+    </div>
+    <p class="said" id="said" role="status"></p>
+  </section>
+</main>
+
+<footer>
+  <h2 data-t="devTitle">التواصل والدعم</h2>
+  <p class="dev"><b data-t="devName">م. عماد كامل عبده إسكندر</b><span data-t="devRole">مطور البرنامجين</span></p>
+  <p class="address"><a href="mailto:eng.emadkamel@gmail.com" dir="ltr">eng.emadkamel@gmail.com</a><a href="tel:+201551157073" dir="ltr">+201551157073</a></p>
+  <ul class="contact">
+    <li><a href="tel:+201551157073"><svg aria-hidden="true"><use href="/img/icons.svg?2#phone"/></svg><span data-t="call">هاتف</span></a></li>
+    <li><a href="sms:+201551157073"><svg aria-hidden="true"><use href="/img/icons.svg?2#sms"/></svg><span data-t="sms">رسائل</span></a></li>
+    <li><a href="https://wa.me/201551157073" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/img/icons.svg?2#whatsapp"/></svg><span data-t="wa">واتساب</span></a></li>
+    <li><a href="mailto:eng.emadkamel@gmail.com"><svg aria-hidden="true"><use href="/img/icons.svg?2#mail"/></svg><span data-t="mail">E-mail</span></a></li>
+  </ul>
+  <nav id="social" class="social" aria-label="صفحات التواصل الاجتماعي" hidden></nav>
+  <p class="legal"><a href="/privacy/" data-t="privacy">سياسة الخصوصية</a></p>
+</footer>
+</body>
+</html>

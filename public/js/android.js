@@ -1,61 +1,12 @@
-import { SOCIAL } from "./config.js";
+// The Android page: registering, then giving the two links and the ways to keep them.
+import { $, info, lang, onLanguage, ready, send, t } from "./common.js";
 import { picturePdf } from "./pdf.js";
-import { AR, EN } from "./text.js";
 
-const $ = id => document.getElementById(id);
-const send = (path, data) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
-
-/* ---------- Language ---------- */
-
-const marked = [...document.querySelectorAll("[data-t]")];
-for (const el of marked) AR[el.dataset.t] ??= el.textContent;     // the Arabic already in the page is the Arabic wording
-AR.social = $("social").getAttribute("aria-label");
-let lang = "ar", links = null, picture = null;
-const t = (key, values = {}) => (lang === "en" ? EN : AR)[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
-
-function setLanguage(next) {
-  lang = next;
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
-  document.title = t("title");
-  for (const el of marked) el.textContent = t(el.dataset.t);
-  document.querySelector("[data-alt]").alt = t("heroAlt");
-  $("social").setAttribute("aria-label", t("social"));
-  $("lang").lang = lang === "en" ? "ar" : "en";
+let links = null, picture = null;
+onLanguage(() => {
   for (const id of ["name-error", "email-error", "phone-error", "form-error", "said"]) $(id).textContent = "";
   $("maybe").hidden = true;
-}
-$("lang").addEventListener("click", () => {
-  setLanguage(lang === "en" ? "ar" : "en");
-  try { localStorage.setItem("lang", lang); } catch { /* private window */ }
   if (links) preparePicture();
-});
-
-/* ---------- The visit ---------- */
-
-const info = { tz: Intl.DateTimeFormat().resolvedOptions().timeZone, touch: navigator.maxTouchPoints, referrer: document.referrer };
-const ready = (async () => {
-  try { info.hints = { mobile: navigator.userAgentData?.mobile, ...(await navigator.userAgentData?.getHighEntropyValues(["platformVersion", "model", "fullVersionList"])) }; } catch { /* not offered by this browser */ }
-  await send("/api/visit", { ...info, lang }).catch(() => {});
-})();
-
-// Seconds with the page really on the screen.
-let since = document.hidden ? 0 : performance.now(), spent = 0;
-function count() {
-  if (since) spent += (performance.now() - since) / 1000;
-  since = document.hidden ? 0 : performance.now();
-}
-function report() {
-  count();
-  const seconds = Math.min(120, Math.floor(spent));
-  if (seconds < 1) return;
-  spent -= seconds;
-  navigator.sendBeacon?.("/api/beat", JSON.stringify({ seconds }));
-}
-ready.then(() => {
-  setInterval(() => { if (!document.hidden) report(); }, 20_000);
-  document.addEventListener("visibilitychange", () => document.hidden ? report() : count());
-  addEventListener("pagehide", report);
 });
 
 /* ---------- The form ---------- */
@@ -235,19 +186,3 @@ for (const button of document.querySelectorAll("[data-do]"))
     button.disabled = false;
     $("said").textContent = said && t(said);
   });
-
-/* ---------- Social pages ---------- */
-
-const NAMES = { facebook: "Facebook", instagram: "Instagram", threads: "Threads", x: "X", linkedin: "LinkedIn" };
-for (const [key, name] of Object.entries(NAMES)) {
-  if (!/^https:\/\//.test(SOCIAL[key] ?? "")) continue;
-  const a = document.createElement("a");
-  a.className = key; a.href = SOCIAL[key]; a.target = "_blank"; a.rel = "noopener"; a.title = name; a.setAttribute("aria-label", name);
-  a.innerHTML = `<svg aria-hidden="true"><use href="/img/icons.svg?2#${key}"/></svg>`;
-  $("social").append(a);
-  $("social").hidden = false;
-}
-
-let saved = new URLSearchParams(location.search).get("lang");
-try { saved ??= localStorage.getItem("lang"); } catch { /* private window */ }
-if (saved === "en") setLanguage("en");
