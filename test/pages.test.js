@@ -4,10 +4,10 @@ import { test } from "node:test";
 import { AR, EN } from "../public/js/text.js";
 
 const site = new URL("../public/", import.meta.url);
-const PAGES = { "": "introTitle", "android/": "title", "ios/": "iosTitle" };
+const PAGES = { "": "introTitle", "android/": "title", "ios/": "iosTitle", "windows/": "winTitle" };
 const read = path => readFile(new URL(`${path}index.html`, site), "utf8");
 
-test("every wording of the three pages has its English, and its Arabic is the same wherever it is repeated", async () => {
+test("every wording of the four pages has its English, and its Arabic is the same wherever it is repeated", async () => {
   const seen = { ...AR };
   for (const [path, title] of Object.entries(PAGES)) {
     const html = await read(path);
@@ -28,8 +28,17 @@ test("each page has its own address, and every file and page it names is there",
   }
 });
 
-test("the first page leads to both pages, and the iPhone page to both apps on the App Store", async () => {
+test("the first page leads to the three pages, and the iPhone and Windows pages to both apps in their stores", async () => {
   const links = html => [...html.slice(html.indexOf("<main>"), html.indexOf("</main>")).matchAll(/<a [^>]*href="([^"]*)"/g)].map(m => m[1]);
-  assert.deepEqual(links(await read("")), ["/android/", "/ios/"]);
+  assert.deepEqual(links(await read("")), ["/android/", "/ios/", "/windows/"]);
   assert.deepEqual(links(await read("ios/")), ["https://apps.apple.com/app/id6850920197", "https://apps.apple.com/app/id6850948262"]);
+  assert.deepEqual(links(await read("windows/")), ["https://apps.microsoft.com/detail/9NB8LTBVNLBN", "https://apps.microsoft.com/detail/9PHDJ463BB50"]);
+});
+
+test("the words shown with the shared picture name the store of each page, and the first page names all three", async () => {
+  const STORES = { "": ["Google Play", "App Store", "Microsoft Store"], "ios/": ["App Store"], "windows/": ["Microsoft Store"] };
+  for (const [path, names] of Object.entries(STORES)) {
+    const words = (await read(path)).match(/property="og:description" content="([^"]*)"/)[1];
+    for (const name of names) assert.ok(words.includes(name), `${path}: ${name}`);
+  }
 });

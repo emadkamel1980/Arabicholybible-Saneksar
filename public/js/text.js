@@ -30,11 +30,12 @@ export const EN = {
   pictureTitle: "Two apps to test on Android phones", heroAlt: "The Holy Bible beside a lit candle, and the Synaxarium beside an hourglass",
   home: "Home page",
   // The first page
-  introTitle: "Download the Holy Bible and the Synaxarium", skipStores: "Skip to choosing your phone's system",
+  introTitle: "Download the Holy Bible and the Synaxarium", skipStores: "Skip to choosing your device's system",
   introInvite: "An invitation to download", introApp2: "and the Synaxarium",
-  introShare: "Share in the blessing of this work by trying both apps on Google Play and the App Store",
+  introShare: "Share in the blessing of this work by trying both apps on Google Play, the App Store and Microsoft Store",
   ifAndroid: "If your phone runs Android", goAndroid: "Android phone",
   ifIos: "If your phone runs iOS", goIos: "iPhone or iPad",
+  ifWindows: "If your computer runs Windows", goWindows: "Windows PC",
   // The iPhone and iPad page
   iosTitle: "Download the Holy Bible and the Synaxarium on iPhone and iPad", skipApps: "Skip to the download links",
   iosHead: "The Holy Bible and the Synaxarium are now on the App Store",
@@ -43,6 +44,13 @@ export const EN = {
   iosNeeds: "iOS 15.4, iPadOS 15.4 or later is needed.",
   iosBeta: "If you have the TestFlight version, download the published one from the App Store to replace it.",
   iosNotes: "For any comment or suggestion, use any of the support channels at the bottom of this page.",
+  // The Windows page
+  winTitle: "Download the Holy Bible and the Synaxarium on Windows",
+  winHead: "The Holy Bible and the Synaxarium are now on Microsoft Store",
+  winFree: "Download them free on computers that run Windows.",
+  getWin: "Get it from Microsoft",
+  winNeeds: "Windows 10 (version 1809 or later) or Windows 11 is needed.",
+  winPhone: "If you are on your phone, open this page on a computer to install both apps.",
 };
 export const AR = {
   title: "دعوة لاختبار برنامجي الكتاب المقدس والسنكسار",
