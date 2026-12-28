@@ -131,6 +131,10 @@ footer h2 { margin: 0 0 .5rem; font: 700 1.5rem/1.5 var(--title); color: var(--g
 .contact a { display: grid; justify-items: center; gap: .2rem; padding: .75rem .2rem .5rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; font-size: .9375rem; line-height: 1.6; }
 .contact a:hover { border-color: var(--gold); color: var(--gold); }
 .contact svg { width: 26px; height: 26px; color: var(--gold); }
+.fb { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0 0 1.2rem; padding: 0; }
+.fb a { display: flex; align-items: center; gap: .6rem; min-height: 50px; padding: .4rem 1.1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; }
+.fb a:hover { border-color: var(--gold); color: var(--gold); }
+.fb svg { width: 26px; height: 26px; color: #4C93FF; }
 .social { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-bottom: 1.2rem; }
 .social a { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; color: #fff; background: #000; border: 1px solid transparent; }
 .social a:hover { filter: brightness(1.2); }

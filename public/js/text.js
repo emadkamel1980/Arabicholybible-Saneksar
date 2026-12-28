@@ -26,6 +26,7 @@ export const EN = {
   noCopy: "This browser cannot copy it. Use Save instead.", fail: "That did not work. Please try another way.",
   devTitle: "Contact and support", devName: "Eng. Emad Kamel Abdou Iskander", devRole: "Developer of both apps",
   call: "Call", sms: "Message", wa: "WhatsApp", mail: "E-mail", social: "Social media pages", privacy: "Privacy policy",
+  fbBible: "The Holy Bible's page on Facebook", fbSynax: "The Synaxarium's page on Facebook",
   shareText: "The testing links of two Android apps:", bibleName: "The Holy Bible with the Deuterocanonical Books", synaxName: "The Synaxarium",
   pictureTitle: "Two apps to test on Android phones", heroAlt: "The Holy Bible beside a lit candle, and the Synaxarium beside an hourglass",
   home: "Home page",

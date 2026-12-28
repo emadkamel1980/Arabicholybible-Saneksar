@@ -35,6 +35,17 @@ test("the first page leads to the three pages, and the iPhone and Windows pages 
   assert.deepEqual(links(await read("windows/")), ["https://apps.microsoft.com/detail/9NB8LTBVNLBN", "https://apps.microsoft.com/detail/9PHDJ463BB50"]);
 });
 
+test("every page leads to the two apps' Facebook Pages, and the sitemap names the four pages and nothing else", async () => {
+  for (const path of Object.keys(PAGES)) {
+    const html = await read(path);
+    for (const page of ["ArabicBible73", "ArabicSynaxarium"]) assert.ok(html.includes(`href="https://www.facebook.com/${page}"`), `${path}: ${page}`);
+  }
+  const text = name => readFile(new URL(name, site), "utf8");
+  assert.ok((await text("robots.txt")).includes("Sitemap: https://arabicholybible-saneksar.vercel.app/sitemap.xml"));
+  assert.deepEqual([...(await text("sitemap.xml")).matchAll(/<loc>https:\/\/arabicholybible-saneksar\.vercel\.app\/([^<]*)<\/loc>/g)].map(m => m[1]), Object.keys(PAGES));
+  assert.equal(JSON.parse((await read("")).match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1])["@type"], "WebSite");
+});
+
 test("the words shown with the shared picture name the store of each page, and the first page names all three", async () => {
   const STORES = { "": ["Google Play", "App Store", "Microsoft Store"], "ios/": ["App Store"], "windows/": ["Microsoft Store"] };
   for (const [path, names] of Object.entries(STORES)) {
