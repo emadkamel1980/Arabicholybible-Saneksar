@@ -28,8 +28,8 @@ test("each page has its own address, and every file and page it names is there",
   }
 });
 
-test("the first page leads to both pages, and the iPhone page to TestFlight and both apps", async () => {
+test("the first page leads to both pages, and the iPhone page to both apps on the App Store", async () => {
   const links = html => [...html.slice(html.indexOf("<main>"), html.indexOf("</main>")).matchAll(/<a [^>]*href="([^"]*)"/g)].map(m => m[1]);
   assert.deepEqual(links(await read("")), ["/android/", "/ios/"]);
-  assert.deepEqual(links(await read("ios/")), ["https://apps.apple.com/app/testflight/id899247664", "https://testflight.apple.com/join/JgesfvDr", "https://testflight.apple.com/join/BF8SjMnU"]);
+  assert.deepEqual(links(await read("ios/")), ["https://apps.apple.com/app/id6850920197", "https://apps.apple.com/app/id6850948262"]);
 });

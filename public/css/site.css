@@ -75,18 +75,21 @@ a.primary { display: flex; align-items: center; justify-content: center; gap: .6
 .stores em { margin-top: auto; width: 100%; padding: .55rem .3rem; border-radius: 10px; background: var(--gold); color: #24160A; font: 700 1rem/1.6 var(--body); }
 .stores a:hover em { background: #F7D184; }
 
-/* The iPhone and iPad page: what to install, in order. On a phone the steps come before the rest of the words. */
-.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
-.steps > li { counter-increment: step; padding: 1.2rem 0 1.4rem; border-top: 1px solid var(--line); }
-.steps > li:first-child { padding-top: 0; border: 0; }
-.steps h3 { display: flex; align-items: center; gap: .7rem; margin: 0 0 .5rem; font: 700 1.25rem/1.6 var(--body); }
-.steps h3::before { content: counter(step); flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold); font: 600 1.0625rem/1 var(--latin); }
-.steps p { margin: 0 0 .8rem; }
-.steps .stay { color: var(--gold); font-weight: 700; }
-.get { display: flex; align-items: center; gap: 1rem; margin-bottom: .9rem; }
-.get img { flex: none; }
-.get p { margin: 0; }
-.card > .hint:last-child { padding-top: 1rem; border-top: 1px solid var(--line); }
+/* The iPhone and iPad page: both apps as they look on the App Store, large, each one a single link */
+.ios main { max-width: 860px; gap: 1.6rem; text-align: center; }
+.ios .letter p { max-width: none; margin-bottom: 0; }
+.ios h1 { margin: .2rem 0 .5rem; font-weight: 700; font-size: clamp(1.6rem, 6vw, 2.3rem); line-height: 1.5; }
+.apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.3rem; scroll-margin-top: 1rem; }
+.apps a { height: 100%; display: flex; flex-direction: column; align-items: center; padding: 1.9rem 1.2rem 1.3rem; border: 1px solid var(--edge); border-radius: 26px; background: radial-gradient(circle at 50% 0, #33231A, var(--card) 62%); color: var(--text); text-decoration: none; }
+.apps a:hover { border-color: var(--gold); }
+.apps .icon { width: min(58vw, 232px); height: auto; border-radius: 22.4%; box-shadow: 0 0 0 1px rgb(237 190 99 / .45), 0 18px 44px rgb(0 0 0 / .6); }
+.apps b { margin: 1.3rem 0 .2rem; font: 700 clamp(1.5rem, 6vw, 1.75rem)/1.45 var(--title); text-wrap: balance; }
+.apps span { margin-bottom: 1.2rem; color: var(--soft); line-height: 1.7; text-wrap: balance; }
+.apps em { margin-top: auto; width: 100%; min-height: 72px; display: flex; align-items: center; justify-content: center; gap: .8rem; padding: .5rem .8rem; border-radius: 16px; background: var(--gold); color: #24160A; font: 700 1.375rem/1.4 var(--body); }
+.apps em img { flex: none; }
+.apps a:hover em { background: #F7D184; }
+.ios .after p { color: var(--soft); }
+.ios .after p + p { margin-top: .4rem; }
 
 .done:focus { outline: none; }
 .done .sub { margin: 0 0 .9rem; color: var(--soft); }
@@ -142,12 +145,11 @@ footer h2 { margin: 0 0 .5rem; font: 700 1.5rem/1.5 var(--title); color: var(--g
   .way.five button:nth-of-type(-n + 2) { grid-column: span 3; }
   .way.five button:nth-of-type(3) { grid-column: span 6; }
 }
+@media (min-width: 640px) { .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 900px) {
   main { grid-template-columns: 1.15fr 1fr; gap: 3rem; margin-top: -2.5rem; }
   .card { padding: 1.8rem 1.8rem 2rem; }
-  .ios main { grid-template-rows: auto 1fr; row-gap: 0; }
-  .ios .card { grid-column: 2; grid-row: 1 / 3; }
-  .intro main { grid-template-columns: minmax(0, 1fr); }
+  .intro main, .ios main { grid-template-columns: minmax(0, 1fr); }
   .intro .hero picture { display: block; max-width: min(1080px, 96vh); margin: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
   .intro h1 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
   .intro .lead { grid-column: 1 / -1; }

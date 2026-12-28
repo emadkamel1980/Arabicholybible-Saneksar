@@ -4,7 +4,7 @@
 
 - الصفحة الرئيسية (اختيار نظام الهاتف): https://arabicholybible-saneksar.vercel.app/
 - صفحة Android (التسجيل ثم روابط Google Play): https://arabicholybible-saneksar.vercel.app/android/
-- صفحة iPhone وiPad (روابط TestFlight دون تسجيل): https://arabicholybible-saneksar.vercel.app/ios/
+- صفحة iPhone وiPad (رابطا App Store دون تسجيل): https://arabicholybible-saneksar.vercel.app/ios/
 - الإدارة: https://arabicholybible-saneksar.vercel.app/admin/
 
 ## تشغيل الموقع على Vercel (مرة واحدة)
@@ -23,7 +23,7 @@
 - **لغة الإدارة:** زر English / العربية أعلى الصفحة يبدّلها فوراً، ومعها التقارير وملفات التصدير. النصوص في `public/js/admin-text.js` وعناوين التقارير في `server/report.js`.
 - **التصدير:** ملفات CSV وXLSX وPDF تتبع البحث والفرز المعروضين. لتصدير كل السجلات اضغط «مسح» أولاً.
 - **ملفا PDF للروابط كنص:** في `public/files/`. بعد تغيير الروابط أو أسمائها نفّذ `npm run links-pdf`.
-- **رابطا TestFlight:** في `public/ios/index.html`، وتتأكد منهما الاختبارات في `test/pages.test.js`.
+- **رابطا App Store:** في `public/ios/index.html`، وتتأكد منهما الاختبارات في `test/pages.test.js`.
 - **نصوص الصفحات:** العربية داخل كل صفحة، والإنجليزية في `public/js/text.js`.
 - **روابط التواصل الاجتماعي:** تُكتب في `public/js/config.js`، والأيقونة التي بلا رابط لا تظهر.
 - **فقدان الهاتف وكل الرموز الاحتياطية:** نفّذ `DELETE FROM admins;` في محرر SQL لقاعدة البيانات، ثم أنشئ الحساب من جديد. لا تتأثر التقارير.
