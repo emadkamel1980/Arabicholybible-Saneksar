@@ -53,3 +53,19 @@ test("the words shown with the shared picture name the store of each page, and t
     for (const name of names) assert.ok(words.includes(name), `${path}: ${name}`);
   }
 });
+
+test("search engines get a title and a description of their own for each page, short enough to be shown, and the page's place in the site", async () => {
+  const titles = new Set(), site = "https://arabicholybible-saneksar.vercel.app/";
+  for (const [path, key] of Object.entries(PAGES)) {
+    const html = await read(path), title = html.match(/<title>([^<]*)</)[1], words = html.match(/name="description" content="([^"]*)"/)[1];
+    titles.add(title);
+    assert.ok(title.length <= 70, `${path}: title ${title.length}`);
+    assert.ok(words.length >= 110 && words.length <= 165, `${path}: description ${words.length}`);
+    if (AR[key]) assert.equal(AR[key], title, path);     // text.js puts this one back when the page returns to Arabic
+    if (!path) continue;
+    const place = JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
+    assert.equal(place["@type"], "BreadcrumbList");
+    assert.deepEqual(place.itemListElement.map(step => step.item), [site, site + path]);
+  }
+  assert.equal(titles.size, Object.keys(PAGES).length);
+});

@@ -57,7 +57,7 @@ export const EN = {
   winPhone: "If you are on your phone, open this page on a computer to install the apps.",
 };
 export const AR = {
-  title: "دعوة لاختبار برامج الكتاب المقدس والسنكسار والقطمارس",
+  title: "دعوة لاختبار برامج الكتاب المقدس والسنكسار والقطمارس للأندرويد",
   sending: "جارٍ التسجيل…",
   errName: "من فضلك اكتب الاسم.", errEmail: "من فضلك اكتب بريداً إلكترونياً صحيحاً.", errPhone: "راجع رقم الهاتف، أو اتركه فارغاً.",
   errNet: "تعذر الاتصال. تأكد من الإنترنت ثم اضغط الزر مرة أخرى.", errServer: "التسجيل غير متاح الآن. من فضلك حاول بعد قليل.",
