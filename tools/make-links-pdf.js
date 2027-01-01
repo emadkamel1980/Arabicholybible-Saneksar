@@ -11,7 +11,7 @@ const WHOLE = { lineBreak: false, features: [] };          // shapes a line as o
 
 async function make(lang, words) {
   const rtl = lang === "ar", margin = 44;
-  const doc = new PDFDocument({ size: [595, 400], margin: 0, font: null, lang, displayTitle: true, info: { Title: words.title, CreationDate: new Date("2026-12-22T00:00:00Z") } });
+  const doc = new PDFDocument({ size: [595, 512], margin: 0, font: null, lang, displayTitle: true, info: { Title: words.title, CreationDate: new Date("2027-01-01T00:00:00Z") } });
   const chunks = [];
   doc.on("data", chunk => chunks.push(chunk));
   const finished = new Promise((resolve, reject) => { doc.on("end", () => resolve(Buffer.concat(chunks))); doc.on("error", reject); });
@@ -25,7 +25,7 @@ async function make(lang, words) {
   };
   line(words.shareText, 74, 21, "Bold", "#5A1420");
   doc.rect(margin, 94, doc.page.width - 2 * margin, 1.2).fill("#C99A3F");
-  [[words.bibleName, LINKS.bible], [words.synaxName, LINKS.synaxarium]].forEach(([name, url], i) => {
+  [[words.bibleName, LINKS.bible], [words.synaxName, LINKS.synaxarium], [words.katName, LINKS.katameros]].forEach(([name, url], i) => {
     const y = 158 + i * 112;
     line(name, y, 22, "Bold", "#222222");
     const { x, width } = line(url, y + 34, 15.5, "Regular", "#0B57A4");

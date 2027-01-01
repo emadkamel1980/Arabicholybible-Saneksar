@@ -52,7 +52,7 @@ const TECH_COLUMNS = [
 
 const REPORTS = {
   registrations: {
-    title: { ar: "المسجلون لاختبار البرنامجين", en: "People registered for the test" },
+    title: { ar: "المسجلون لاختبار البرامج", en: "People registered for the test" },
     from: "registrations r LEFT JOIN visitors v ON v.id = r.visitor_id",
     select: "r.*, v.seconds",
     where: [],

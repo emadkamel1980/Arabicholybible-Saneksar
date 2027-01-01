@@ -48,6 +48,7 @@ input { width: 100%; min-height: 50px; margin-top: .3rem; padding: .4rem .9rem; 
 input::placeholder { color: #A08C77; }
 input[dir="ltr"] { text-align: left; font-family: var(--latin); }
 input[aria-invalid="true"] { border-color: var(--bad); }
+.hint.again { margin: -.5rem 0 1rem; }
 .hint { margin: .3rem 0 0; font-size: .9375rem; line-height: 1.6; color: var(--soft); }
 .error { margin: .3rem 0 0; font-size: .9375rem; line-height: 1.6; color: var(--bad); }
 .error:empty, .said:empty { display: none; }
@@ -152,6 +153,11 @@ footer h2 { margin: 0 0 .5rem; font: 700 1.5rem/1.5 var(--title); color: var(--g
 .doc p, .doc ul { margin: .3rem 0 .8rem; }
 .doc hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--line); }
 
+/* Phones: the scene of three books is wide and low, so it starts under the two buttons and its wall fades in */
+@media (max-width: 599px) {
+  .hero { padding-top: 2.7rem; }
+  .hero img { -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
+}
 @media (max-width: 379px) {
   .way.five button:nth-of-type(-n + 2) { grid-column: span 3; }
   .way.five button:nth-of-type(3) { grid-column: span 6; }
@@ -164,7 +170,10 @@ footer h2 { margin: 0 0 .5rem; font: 700 1.5rem/1.5 var(--title); color: var(--g
   .stores span { align-self: center; margin-bottom: 1rem; }
   .stores em { width: 100%; margin-top: auto; }
 }
-@media (min-width: 640px) { .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 640px) {
+  .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .apps li:nth-child(3) { grid-column: 1 / -1; justify-self: center; width: calc(50% - .65rem); }
+}
 @media (min-width: 900px) {
   main { grid-template-columns: 1.15fr 1fr; gap: 3rem; margin-top: -2.5rem; }
   .card { padding: 1.8rem 1.8rem 2rem; }
@@ -175,7 +184,10 @@ footer h2 { margin: 0 0 .5rem; font: 700 1.5rem/1.5 var(--title); color: var(--g
   .stores img { width: 104px; }
   .stores b { font-size: 1.375rem; }
   .intro .hero picture { display: block; max-width: min(1080px, 96vh); margin: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
-  .intro h1 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+  .download main { max-width: 1080px; }
+  .apps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .apps li:nth-child(3) { grid-column: auto; justify-self: stretch; width: auto; }
+  .intro h1 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; }
   .intro .lead { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

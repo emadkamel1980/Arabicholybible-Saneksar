@@ -1,7 +1,9 @@
-// The Android page: registering, then giving the two links and the ways to keep them.
+// The Android page: registering, then giving the three links and the ways to keep them.
 import { $, info, lang, onLanguage, ready, send, t } from "./common.js";
 import { picturePdf } from "./pdf.js";
 
+// The apps in the order they are shown: the name of each one's link, of its wording, and of its icon.
+const APPS = [["bible", "bibleName"], ["synaxarium", "synaxName"], ["katameros", "katName"]];
 let links = null, picture = null;
 onLanguage(() => {
   for (const id of ["name-error", "email-error", "phone-error", "form-error", "said"]) $(id).textContent = "";
@@ -67,7 +69,7 @@ $("form").addEventListener("submit", async event => {
 
 function showLinks(given) {
   links = given;
-  for (const name of ["bible", "synaxarium"]) {
+  for (const [name] of APPS) {
     $(`link-${name}`).href = links[name];
     // The long address may break after its slashes and dots, not in the middle of a word.
     $(`link-${name}`).replaceChildren(...links[name].split(/(?<=[/.])(?=\w)/).flatMap(part => [part, document.createElement("wbr")]));
@@ -78,29 +80,29 @@ function showLinks(given) {
   $("done").scrollIntoView({ block: "start" });
   preparePicture();
 }
-const asText = () => `${t("shareText")}\n\n${t("bibleName")}\n${links.bible}\n\n${t("synaxName")}\n${links.synaxarium}\n`;
+const asText = () => [t("shareText"), ...APPS.map(([name, words]) => `${t(words)}\n${links[name]}`)].join("\n\n") + "\n";
 
 const load = src => new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = src; });
 
-/** The box with both icons, names and links, drawn on a canvas; and where each app's part of it lies. */
-const W = 1080, H = 780, areaOf = i => ({ x: 40, y: 412 + i * 178, width: W - 80, height: 158 });
+/** The box with the icons, names and links, drawn on a canvas; and where each app's part of it lies. */
+const W = 1080, H = 958, areaOf = i => ({ x: 40, y: 412 + i * 178, width: W - 80, height: 158 });
 async function draw(scale = 1) {
   const rtl = lang === "ar";
-  const [scene, bible, synaxarium] = await Promise.all([load("/img/scene-960.webp"), load("/img/bible-256.png"), load("/img/synaxarium-256.png"),
+  const [scene, ...icons] = await Promise.all([load("/img/scene-960.webp?3"), ...APPS.map(([name]) => load(`/img/${name}-256.png`)),
     document.fonts.load("700 44px Amiri", t("bibleName"))]);
   const canvas = document.createElement("canvas");
   canvas.width = W * scale; canvas.height = H * scale;
   const c = canvas.getContext("2d");
   c.scale(scale, scale);
   c.fillStyle = "#120B08"; c.fillRect(0, 0, W, H);
-  c.drawImage(scene, 0, 90, 960, 370, 0, 0, W, 416);
+  c.drawImage(scene, 0, 30, 960, 370, 0, 0, W, 416);
   const shade = c.createLinearGradient(0, 120, 0, 416);
   shade.addColorStop(0, "rgba(18,11,8,0)"); shade.addColorStop(.75, "rgba(18,11,8,.9)"); shade.addColorStop(1, "#120B08");
   c.fillStyle = shade; c.fillRect(0, 120, W, 300);
   c.direction = rtl ? "rtl" : "ltr"; c.textBaseline = "alphabetic";
   c.textAlign = "center"; c.fillStyle = "#EDBE63"; c.font = "700 46px Amiri, serif";
   c.fillText(t("pictureTitle"), W / 2, 372);
-  [[bible, t("bibleName"), links.bible], [synaxarium, t("synaxName"), links.synaxarium]].forEach(([icon, name, link], i) => {
+  APPS.map(([name, words], i) => [icons[i], t(words), links[name]]).forEach(([icon, name, link], i) => {
     const { x: left, y, width, height } = areaOf(i);
     c.fillStyle = "#1E1410"; c.strokeStyle = "#4A362A"; c.lineWidth = 2;
     c.beginPath(); c.roundRect(left, y, width, height, 24); c.fill(); c.stroke();
@@ -118,7 +120,7 @@ const blobOf = (canvas, type, quality) => new Promise((resolve, reject) => canva
 /** The same picture on a PDF page, twice as fine for zooming and printing. Pressing an app's box opens its link. */
 async function drawPdf() {
   const canvas = await draw(2), jpeg = new Uint8Array(await (await blobOf(canvas, "image/jpeg", .93)).arrayBuffer());
-  return picturePdf({ jpeg, pixels: canvas, width: W, height: H, title: t("pictureTitle"), lang, areas: [links.bible, links.synaxarium].map((url, i) => ({ ...areaOf(i), url })) });
+  return picturePdf({ jpeg, pixels: canvas, width: W, height: H, title: t("pictureTitle"), lang, areas: APPS.map(([name], i) => ({ ...areaOf(i), url: links[name] })) });
 }
 // Made as soon as the links show: phones let a page share or copy only straight after a touch.
 function preparePicture() {
@@ -128,7 +130,7 @@ function preparePicture() {
 }
 const image = () => picture ?? preparePicture();
 
-const NAME = "Bible-Synaxarium-links";
+const NAME = "Bible-Synaxarium-Katameros-links";
 function save(blob, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

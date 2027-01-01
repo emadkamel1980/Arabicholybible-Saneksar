@@ -11,6 +11,7 @@ import * as sec from "./security.js";
 export const LINKS = {
   bible: "https://play.google.com/apps/testing/com.emadkamel.arabicholybible",
   synaxarium: "https://play.google.com/apps/testing/com.emadkamel.arabicsynaxarium",
+  katameros: "https://play.google.com/apps/testing/com.emadkamel.arabickatameros",
 };
 const VISITOR = "__Host-visit", SESSION = "__Host-admin";
 const IDLE_MINUTES = 60, MAX_HOURS = 12;

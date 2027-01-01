@@ -1,19 +1,22 @@
-"""Draws the site's pictures from the two programs' own artwork (needs Pillow, numpy and opencv-python):
-   the joined scene (Bible and candle + Synaxarium and hourglass), the picture shown with shared links, and the icons.
+"""Draws the site's pictures from the three programs' own artwork (needs Pillow, numpy and opencv-python):
+   the joined scene (Bible and candle + Katameros + Synaxarium and hourglass), the picture shown with shared links, and the icons.
    Run:  python tools/make_images.py
 
-   The scene is one table under one light, not two pictures side by side:
+   The scene is one table under one light, not three pictures side by side:
    - both table edges lie on one line, and the Bible is drawn a tenth taller than the Synaxarium;
    - the photograph's wood grain is continued under the Bible and the candle, which keep their own light and shadows;
-   - the walls fade into each other behind the Bible, where the change cannot be seen;
-   - the candle warms the wood and the near side of the Synaxarium, and the Bible's shadow falls between the books."""
+   - the walls fade into each other behind the Katameros, where the change cannot be seen;
+   - the Bible stands a little nearer to the candle than in its own picture, and the wall and the wood behind it are filled in;
+   - the Katameros (tools/art/katameros-book.png) stands between both books, a little in front of them: it is turned upright,
+     takes the candle's light from the left, and its shadow falls on its neighbours and on the wood."""
+import os
 from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-WORK = ROOT.parent
+WORK = Path(os.environ.get("INVITE_WORK", ROOT.parent))        # the folder that holds both programs' projects
 OUT = ROOT / "public" / "img"
 DESIGN_B, DESIGN_S = WORK / "ArabicBibleApp" / "design", WORK / "ArabicSynaxariumApp" / "design"
 
@@ -38,8 +41,10 @@ CUT = 174                     # empty units taken off the Bible picture's left
 EDGE_B, EDGE_S = 331, 600     # the table's far edge in each picture, in its units
 TOP = 50                      # the wall is continued this much above the photograph
 EDGE = TOP + round(EDGE_S * S)
-SX = 1897                     # where the photograph starts
-W, H = SX + 1770, TOP + 1770
+MOVE = 190                    # the Bible stands this much nearer to the candle than in its own picture
+SX = 2510                     # where the photograph starts
+MORE = 70                     # the table is continued this much under the photograph
+W, H = SX + 1770, TOP + 1770 + MORE
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 
 # ---------- The Bible's picture on the full canvas ----------
@@ -65,17 +70,30 @@ BOOK = shape(("poly", [(438.3, 97.4), (597, 81.2), (657.4, 86.4), (645.3, 391.5)
                        (498.5, 453.6), (493.7, 452.1), (493.8, 446), (447, 428.2), (439.3, 431), (435.4, 429.6)]))
 CANDLE = shape(("poly", [(250.2, 278), (321.8, 278), (321.8, 440), (250.2, 440)]), ("oval", (286, 437), (58.4, 11.6)),
                ("oval", (286, 441.7), (58.4, 11.8)), ("oval", (286, 278), (35.8, 6)))
+
+# The picture without the Bible: each row goes from what is seen on the book's left to what is seen on its right.
+left = blur(bible[:, 985:1025].mean(1, keepdims=True), .1, 34)
+right = blur(bible[:, 2090:2150].mean(1, keepdims=True), .1, 34)
+for a, side in ((left, slice(985, 1025)), (right, slice(2090, 2150))):        # the table's edge stays sharp
+    real = bible[:, side].mean(1, keepdims=True)
+    a[EDGE - 60:EDGE + 60] = blur(real, .1, 3)[EDGE - 60:EDGE + 60]
+across = smooth((xx[0] - 1010) / 1110)[None, :, None]
+hide = (smooth((xx[0] - 985) / 45) * (1 - smooth((xx[0] - 2080) / 70)))[None, :, None]
+empty = bible * (1 - hide) + (left * (1 - across) + right * across) * hide
+moved = np.roll(bible, -MOVE, 1)
+BOOK = np.roll(BOOK, -MOVE, 1)
 THINGS = np.maximum(BOOK, CANDLE)
+bible = bible * (1 - BOOK) + moved * BOOK
 
 # ---------- The photograph on the full canvas ----------
 square = read(DESIGN_S / "synaxarium_square_1770.png")
-photo = cv2.warpAffine(square, np.float32([[1, 0, SX], [0, 1, TOP]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+photo = cv2.warpAffine(cv2.copyMakeBorder(square, 0, MORE, 0, 0, cv2.BORDER_REFLECT_101), np.float32([[1, 0, SX], [0, 1, TOP]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
 photo[:TOP + 40] = blur(photo[:TOP + 40], 14)
 
 # ---------- One table: the photograph's wood grain, continued to the left ----------
 # Taken from the open wood beside the hourglass, without its light, and laid in overlapping strips cut where they agree best.
 sixteen = read(DESIGN_S / "synaxarium_16x9.png")
-wood = sixteen[1530 - (H - EDGE):, 2262:]
+wood = cv2.copyMakeBorder(sixteen, 0, MORE, 0, 0, cv2.BORDER_REFLECT_101)[1530 + MORE - (H - EDGE):, 2262:]
 wood = wood @ np.float32([.3, .59, .11])           # its brightness only: the color stays the drawing's own
 grain = (wood / blur(wood, 38, 26))[..., None]
 usable = grain.shape[1]
@@ -112,7 +130,7 @@ detail = np.ones((H, W, 1), np.float32)
 detail[EDGE:, :length] = table[:, :length]
 
 # The drawn table keeps its own light and shadows and takes the wood's grain; its bright far edge is evened out first.
-plain = bible.copy()
+plain = empty.copy()
 r0, r1 = EDGE - 12, EDGE + 12
 ramp = ((np.arange(r0, r1) - r0) / (r1 - r0))[:, None, None]
 plain[r0:r1] = plain[r0 - 1:r0] * (1 - smooth(ramp * 1.6 - .3)) + plain[r1:r1 + 1] * smooth(ramp * 1.6 - .3)
@@ -127,13 +145,13 @@ half = np.ones((H, 1, 3), np.float32)
 half[row] = np.sqrt(near_photo / np.maximum(near_drawn, 1e-3))
 half[:EDGE + 6] = half[EDGE + 6]
 half = np.clip(half, .4, 3)
-drawn = drawn * half ** (smooth((xx - 1500) / 440)[..., None] * below)
+drawn = drawn * half ** (smooth((xx - SX + 397) / 440)[..., None] * below)
 toward = (1 - smooth((xx - SX) / 520))[..., None]
 low = smooth((yy - EDGE + 260) / 420)[..., None]        # the shadow lies on the wood and climbs a little up the Synaxarium
 photo = photo * (1 / half) ** (toward * low * .9)
 
 # ---------- Together ----------
-wall = smooth((xx - 1180) / 860)
+wall = smooth((xx - SX + 900) / 940)
 join = smooth((xx - (SX + 4)) / 124)
 mix = (wall * (1 - below[..., 0]) + join * below[..., 0])[..., None]
 scene = drawn * (1 - mix) + photo * mix
@@ -144,8 +162,30 @@ scene = scene * (1 - THINGS) + bible * THINGS
 
 # The candle's light reaches the second book, a little.
 fx, fy = (286 - CUT) * K, EDGE - (EDGE_B - 235) * K
-reach = np.exp(-(((xx - fx) / 1900) ** 2 + ((yy - fy) / 1000) ** 2))[..., None] * smooth((xx - 1900) / 260)[..., None]
+reach = np.exp(-(((xx - fx) / 1900) ** 2 + ((yy - fy) / 1000) ** 2))[..., None] * smooth((xx - SX - 3) / 260)[..., None]
 scene = scene * (1 + reach * np.float32([.42, .24, .02]))
+
+# The Katameros: turned upright, set between the books and a little in front of them.
+art = np.asarray(Image.open(ROOT / "tools" / "art" / "katameros-book.png"), np.float32) / 255
+art[..., :3] *= art[..., 3:]
+TALL, TURN, MID, FOOT = 1400, 4.6, 2182, 1800                   # its height, its turning, its middle and its lowest point
+size = TALL / 949
+turn = cv2.getRotationMatrix2D((512, 511), -TURN, size)
+turn[:, 2] += [MID - 512, FOOT - TALL / 2 - 20 - 511]
+art = cv2.warpAffine(art, turn, (W, H), flags=cv2.INTER_CUBIC, borderValue=(0, 0, 0, 0))
+art = np.clip(art, 0, 1)
+KAT = art[..., 3:]
+# Its shadow: close around it on the books behind it, and wider on the wood, away from the candle.
+close = blur(np.roll(KAT[..., 0], 26, 1), 34)[..., None]
+wide_shadow = blur(np.roll(KAT[..., 0], (16, 90), (0, 1)), 110, 40)[..., None]
+under = blur(np.roll(KAT[..., 0], 12, 0), 14, 8)[..., None] * below
+scene = scene * (1 - .62 * close) * (1 - .35 * wide_shadow) * (1 - .6 * under)
+# Its light: the church window of its own picture gives way to the candle on the left.
+side = np.clip((xx - MID + 560) / 1120, 0, 1)[..., None]
+down = np.clip((yy - FOOT + TALL) / TALL, 0, 1)[..., None]
+light = (np.float32([.98, .86, .72]) * (1 - side) + np.float32([.60, .57, .58]) * side) * (1.04 - .26 * down ** 2)
+body = (art[..., :3] / np.maximum(KAT, 1e-3)) ** 1.08 * light
+scene = scene * (1 - KAT) + body * KAT
 
 # A little of the same film grain over the drawing as the photograph has.
 noise = blur(rng.normal(0, 1, (H, W)).astype(np.float32), .9)
@@ -155,6 +195,8 @@ scene = scene + (noise * .012 * (1 - mix[..., 0]))[..., None]
 PAGE = np.float32([0x12, 0x0B, 0x08]) / 255
 fade = np.clip(smooth((90 - xx) / 90) + smooth((xx - W + 90) / 90) + .8 * smooth((60 - yy) / 60), 0, 1)[..., None] * .6
 scene = scene * (1 - fade) + PAGE * fade
+front = .92 * smooth((yy - H + 170) / 150)[..., None]          # and the table's near edge, where the wood was continued
+scene = scene * (1 - front) + PAGE * front
 im = Image.fromarray(np.uint8(np.clip(scene, 0, 1) * 255 + .5))
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -163,16 +205,19 @@ for width in (2400, 1600, 960):
     r.save(OUT / f"scene-{width}.webp", quality=82, method=6)
     if width == 1600:
         r.save(OUT / "scene-1600.jpg", quality=84, optimize=True, progressive=True)
-og = im.resize((1200, round(H * 1200 / W)), Image.LANCZOS)
-top = max(0, og.height - 630)
-og = og.crop((0, top // 2, 1200, top // 2 + 630)) if og.height >= 630 else og.resize((round(og.width * 630 / og.height), 630), Image.LANCZOS)
-if og.width > 1200:
-    x = (og.width - 1200) // 2
-    og = og.crop((x, 0, x + 1200, 630))
+# The picture shown with shared links is taller than the scene: the dark wall goes on above it and the page's color below it.
+og = im.crop((120, 0, 4240, H)).resize((1200, round(H * 1200 / 4120)), Image.LANCZOS)
+over = (630 - og.height) * 2 // 3
+tall = cv2.copyMakeBorder(np.asarray(og, np.float32) / 255, over, 630 - og.height - over, 0, 0, cv2.BORDER_REPLICATE)
+tall[:over + 6] = blur(tall[:over + 6], 30, 6)
+ends = np.arange(630, dtype=np.float32)[:, None, None]
+dim = np.clip(.8 * (1 - smooth(ends / (over + 40))) + smooth((ends - 630 + 50) / 50), 0, 1)
+og = Image.fromarray(np.uint8(np.clip(tall * (1 - dim) + PAGE * dim, 0, 1) * 255 + .5))
 og.save(OUT / "share.jpg", quality=86, optimize=True, progressive=True)
 
-for name, folder in (("bible", "ArabicBibleApp"), ("synaxarium", "ArabicSynaxariumApp")):
-    icon = Image.open(WORK / folder / "web" / "img" / "icon-512.png").convert("RGBA")
+for name, file in (("bible", WORK / "ArabicBibleApp" / "web" / "img" / "icon-512.png"), ("synaxarium", WORK / "ArabicSynaxariumApp" / "web" / "img" / "icon-512.png"),
+                   ("katameros", ROOT / "tools" / "art" / "katameros-icon.png")):
+    icon = Image.open(file).convert("RGBA")
     # The Bible's icon has wide empty edges: without them both icons look the same size side by side.
     x0, y0, x1, y1 = icon.getchannel("A").point(lambda a: 255 * (a > 40)).getbbox()
     r = max(x1 - x0, y1 - y0) // 2 + 6
@@ -180,10 +225,8 @@ for name, folder in (("bible", "ArabicBibleApp"), ("synaxarium", "ArabicSynaxari
     for s in (256,):
         icon.resize((s, s), Image.LANCZOS).save(OUT / f"{name}-{s}.png", optimize=True)
 
-# The tab icon: the two books cut out of the scene, on a rounded square.
-x0 = round((437 - CUT) * K) + 90
-side = min(H - 170, W - x0)
-books = im.crop((x0, 150, x0 + side, 150 + side)).resize((512, 512), Image.LANCZOS)
+# The tab icon: the three books cut out of the scene, the Katameros in the middle, on a rounded square.
+books = im.crop((MID - 850, 150, MID + 850, 1850)).resize((512, 512), Image.LANCZOS)
 corner = Image.new("L", (2048, 2048), 0)
 ImageDraw.Draw(corner).rounded_rectangle((0, 0, 2047, 2047), 420, fill=255)
 tab = books.convert("RGBA")

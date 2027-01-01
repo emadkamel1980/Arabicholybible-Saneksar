@@ -1,7 +1,7 @@
 // The admin page's wording. Arabic is the default and is also written in admin/index.html itself;
 // AR holds only what is not in the page, and admin.js adds the rest from there.
 export const EN = {
-  loading: "Loading…", title1: "Admin page for testing", title2: "the Holy Bible with the Deuterocanonical Books and Synaxarium apps in Arabic", title3: "on Google Play",
+  loading: "Loading…", title1: "Admin page for testing", title2: "the Holy Bible with the Deuterocanonical Books, Synaxarium and Katameros apps in Arabic", title3: "on Google Play",
   about: "Reports on the people who registered and the visitors",
   signInTitle: "Admin sign-in", user: "Username", pass: "Password", code: "Verification code", codeHint: "The 6 digits from the authenticator app on your phone, or one of your recovery codes.", signIn: "Sign in",
   setupTitle: "Create the admin account", setupOnce: "This step is done once only, and is then closed for good.", setupKey: "Setup key (SETUP_KEY)", passHint: "At least 12 characters, mixing letters with numbers or symbols.", passAgain: "Password again", next: "Next",

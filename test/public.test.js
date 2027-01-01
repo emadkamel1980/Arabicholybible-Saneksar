@@ -16,7 +16,7 @@ test("a visit, time on the page, then a registration", async () => {
   await me.post("/api/beat", { seconds: 100 });                       // more than the time that passed
   await me.post("/api/beat", { seconds: -5 });
   const saved = await me.post("/api/register", PERSON);
-  assert.deepEqual(Object.keys(saved.data.links), ["bible", "synaxarium"]);
+  assert.deepEqual(Object.keys(saved.data.links), ["bible", "synaxarium", "katameros"]);
   const { rows: [r] } = await db.query("SELECT r.*, v.seconds, v.visits, v.referrer AS came FROM registrations r JOIN visitors v ON v.id = r.visitor_id");
   assert.equal(r.name, "مينا جرجس");
   assert.equal(r.email, "Mina.Test@Gmail.com");
