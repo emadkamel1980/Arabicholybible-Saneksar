@@ -4,7 +4,7 @@
 
 - الصفحة الرئيسية (اختيار نظام الجهاز): https://arabicholybible-saneksar.vercel.app/
 - صفحة Android (التسجيل ثم روابط Google Play): https://arabicholybible-saneksar.vercel.app/android/
-- صفحة iPhone وiPad (رابطا App Store ونسخة القطمارس على الويب، دون تسجيل): https://arabicholybible-saneksar.vercel.app/ios/
+- صفحة iPhone وiPad (رابطا App Store وخطوات تجربة القطمارس من TestFlight، دون تسجيل): https://arabicholybible-saneksar.vercel.app/ios/
 - صفحة Windows (رابطا Microsoft Store ونسخة القطمارس على الويب، دون تسجيل): https://arabicholybible-saneksar.vercel.app/windows/
 - الإدارة: https://arabicholybible-saneksar.vercel.app/admin/
 
@@ -25,6 +25,7 @@
 - **التصدير:** ملفات CSV وXLSX وPDF تتبع البحث والفرز المعروضين. لتصدير كل السجلات اضغط «مسح» أولاً.
 - **ملفا PDF للروابط كنص:** في `public/files/`. بعد تغيير الروابط أو أسمائها نفّذ `npm run links-pdf`.
 - **روابط المتجرين:** رابطا App Store في `public/ios/index.html`، ورابطا Microsoft Store في `public/windows/index.html`، وتتأكد منها الاختبارات في `test/pages.test.js`.
+- **القطمارس على iPhone وiPad:** متاح الآن من خلال TestFlight بخطوات مكتوبة في الصفحة. بعد موافقة Apple عليه اتبع التعليق المكتوب في `public/ios/index.html` لوضع رابط App Store.
 - **القطمارس على Windows:** يُفتح الآن من المتصفح. بعد نشره على Microsoft Store اتبع التعليق المكتوب في `public/windows/index.html` لوضع رابط المتجر.
 - **الصور:** يرسمها `python tools/make_images.py` من تصميمات البرامج الثلاثة، وكتاب القطمارس وأيقونته في `tools/art/`. بعد تغييرها ارفع الرقم `?3` في الصفحات و`public/js/android.js` حتى لا تظهر الصور القديمة من ذاكرة المتصفح.
 - **نصوص الصفحات:** العربية داخل كل صفحة، والإنجليزية في `public/js/text.js`.

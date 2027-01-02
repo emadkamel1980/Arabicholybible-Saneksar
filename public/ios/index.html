@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>تحميل الكتاب المقدس والسنكسار للآيفون والآيباد، والقطمارس من المتصفح</title>
-<meta name="description" content="حمّل مجاناً من App Store الكتاب المقدس مع الأسفار القانونية الثانية والسنكسار القبطي بالعربية على iPhone وiPad. يعملان دون إنترنت، والقطمارس من المتصفح.">
+<title>تحميل الكتاب المقدس والسنكسار للآيفون والآيباد، وتجربة القطمارس</title>
+<meta name="description" content="حمّل مجاناً من App Store الكتاب المقدس مع الأسفار القانونية الثانية والسنكسار القبطي بالعربية على iPhone وiPad. وجرّب القطمارس من خلال TestFlight.">
 <meta name="theme-color" content="#120B08">
 <link rel="canonical" href="https://arabicholybible-saneksar.vercel.app/ios/">
 <script type="application/ld+json">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="دعوة لتحميل الكتاب المقدس والسنكسار والقطمارس">
 <meta property="og:url" content="https://arabicholybible-saneksar.vercel.app/ios/">
 <meta property="og:title" content="الكتاب المقدس والسنكسار والقطمارس على iPhone وiPad">
-<meta property="og:description" content="سلام ونعمة.. الكتاب المقدس والسنكسار متاحان الآن مجاناً على App Store لأجهزة iPhone وiPad، والقطمارس من المتصفح.">
+<meta property="og:description" content="سلام ونعمة.. الكتاب المقدس والسنكسار متاحان الآن مجاناً على App Store لأجهزة iPhone وiPad، والقطمارس متاح للتجربة من خلال TestFlight.">
 <meta property="og:image" content="https://arabicholybible-saneksar.vercel.app/img/share.jpg?3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -43,7 +43,7 @@
   <section class="letter">
     <p class="greeting" data-t="greeting">سلام ونعمة..</p>
     <h1 data-t="iosHead">الكتاب المقدس والسنكسار متاحان الآن على App Store</h1>
-    <p data-t="iosFree">حمّلهما مجاناً على أجهزة iPhone وiPad، وافتح القطمارس من المتصفح.</p>
+    <p data-t="iosFree">حمّلهما مجاناً على أجهزة iPhone وiPad، وجرّب القطمارس الآن من خلال TestFlight قبل صدوره على App Store.</p>
   </section>
 
   <ul class="apps" id="install">
@@ -59,18 +59,45 @@
       <span data-t="app2sub">به تذكارات الكنيسة القبطية على مدار السنة، باللغة العربية</span>
       <em><img src="/img/app-store.svg" width="40" height="40" alt=""><strong data-t="getStore">تحميل من App Store</strong></em>
     </a></li>
-    <li><a href="https://katamaras.vercel.app/" target="_blank" rel="noopener">
+    <!-- The Katameros is in TestFlight for now. Once Apple approves it, give this card the other two cards' button and the link
+         https://apps.apple.com/app/id6855219985, remove the section "testflight" below with the words that belong to it
+         (ios… and tf… in js/text.js, the titles and descriptions above), and put the three links in test/pages.test.js. -->
+    <li><a href="https://testflight.apple.com/join/Sp1zBMGG" target="_blank" rel="noopener">
       <img class="icon" src="/img/katameros-app.webp" width="640" height="640" alt="">
       <b data-t="app3">القطمارس</b>
       <span data-t="app3sub">قراءات الكنيسة القبطية لكل يوم من السنة، باللغة العربية</span>
-      <em><img src="/img/web.svg" width="40" height="40" alt=""><strong data-t="getWeb">افتحه من المتصفح</strong></em>
+      <em><img src="/img/try.svg" width="40" height="40" alt=""><strong data-t="getTest">جرّبه من TestFlight</strong></em>
     </a></li>
   </ul>
 
+  <section class="card try" id="testflight">
+    <h2 data-t="tfTitle">كيف تجرّب القطمارس الآن؟</h2>
+    <p data-t="tfWhat">القطمارس قيد المراجعة لدى Apple. وإلى أن يصدر على App Store، يمكنك تثبيته مجاناً من خلال TestFlight، وهو تطبيق من Apple لتجربة البرامج قبل صدورها.</p>
+    <ol>
+      <li>
+        <p data-t="tf1">إن لم يكن تطبيق TestFlight على جهازك، فحمّله أولاً من App Store.</p>
+        <a class="second" href="https://apps.apple.com/app/testflight/id899247664" target="_blank" rel="noopener" data-t="tfGet">تحميل TestFlight</a>
+      </li>
+      <li>
+        <p data-t="tf2">ارجع إلى هذه الصفحة وافتح الدعوة من الزر التالي، أو من زر القطمارس بالأعلى.</p>
+        <a class="primary" href="https://testflight.apple.com/join/Sp1zBMGG" target="_blank" rel="noopener" data-t="tfJoin">افتح دعوة القطمارس</a>
+      </li>
+      <li><p data-t="tf3">اضغط «قبول» (Accept)، ثم «تثبيت» (Install).</p></li>
+      <li><p data-t="tf4">افتح القطمارس من الشاشة الرئيسية لجهازك، مثل أي برنامج آخر.</p></li>
+    </ol>
+    <h3 data-t="tfKnow">خلال فترة التجربة</h3>
+    <ul>
+      <li data-t="tfNeeds">يلزم تطبيق TestFlight نظام iOS 16 أو iPadOS 16 أو أحدث.</li>
+      <li data-t="tfDays">تعمل كل نسخة تجريبية 90 يوماً من تاريخ رفعها، ويخبرك TestFlight عند وجود نسخة أحدث.</li>
+      <li data-t="tfSay">لإرسال ملاحظة، التقط صورة للشاشة داخل القطمارس ثم أرسلها من خلال TestFlight، أو استخدم قنوات الدعم بأسفل الصفحة.</li>
+      <li data-t="tfThen">عند صدور القطمارس على App Store سيوضع رابطه هنا. حمّله منه ليحل محل النسخة التجريبية.</li>
+    </ul>
+    <p class="other"><span data-t="tfWeb">لا تريد استخدام TestFlight، أو نظام جهازك أقدم؟</span> <a href="https://katamaras.vercel.app/" target="_blank" rel="noopener" data-t="tfOpen">افتح القطمارس من المتصفح</a></p>
+  </section>
+
   <section class="letter after">
-    <p class="stay" data-t="iosWeb">القطمارس: افتحه في Safari، ثم اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية» ليظهر بأيقونته بين تطبيقاتك.</p>
-    <p data-t="iosNeeds">يلزم نظام iOS 15.4 أو iPadOS 15.4 أو أحدث.</p>
-    <p data-t="iosBeta">إن كانت لديك النسخة التجريبية من TestFlight، فحمّل النسخة المنشورة من App Store لتحل محلها.</p>
+    <p data-t="iosNeeds">الكتاب المقدس والسنكسار: يلزم نظام iOS 15.4 أو iPadOS 15.4 أو أحدث.</p>
+    <p data-t="iosBeta">إن كانت لديك النسخة التجريبية من أي منهما، فحمّل النسخة المنشورة من App Store لتحل محلها.</p>
     <p data-t="iosNotes">لأي ملاحظة أو اقتراح، استخدم أياً من قنوات الدعم بأسفل الصفحة.</p>
   </section>
 </main>

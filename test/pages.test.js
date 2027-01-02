@@ -28,10 +28,11 @@ test("each page has its own address, and every file and page it names is there",
   }
 });
 
-test("the first page leads to the three pages, and the iPhone and Windows pages to two apps in their stores and the Katameros on its site", async () => {
+test("the first page leads to the three pages, the iPhone and Windows pages to two apps in their stores, and to the Katameros in TestFlight and on its site", async () => {
   const links = html => [...html.slice(html.indexOf("<main>"), html.indexOf("</main>")).matchAll(/<a [^>]*href="([^"]*)"/g)].map(m => m[1]);
   assert.deepEqual(links(await read("")), ["/android/", "/ios/", "/windows/"]);
-  assert.deepEqual(links(await read("ios/")), ["https://apps.apple.com/app/id6850920197", "https://apps.apple.com/app/id6850948262", "https://katamaras.vercel.app/"]);
+  assert.deepEqual(links(await read("ios/")), ["https://apps.apple.com/app/id6850920197", "https://apps.apple.com/app/id6850948262", "https://testflight.apple.com/join/Sp1zBMGG",
+    "https://apps.apple.com/app/testflight/id899247664", "https://testflight.apple.com/join/Sp1zBMGG", "https://katamaras.vercel.app/"]);
   assert.deepEqual(links(await read("windows/")), ["https://apps.microsoft.com/detail/9NB8LTBVNLBN", "https://apps.microsoft.com/detail/9PHDJ463BB50", "https://katamaras.vercel.app/"]);
 });
 

@@ -96,6 +96,22 @@ a.primary { display: flex; align-items: center; justify-content: center; gap: .6
 .windows .apps li { container-type: inline-size; }
 .windows .apps em { gap: .6rem; padding: .5rem; font-size: 1.0625rem; font-size: clamp(1rem, calc((100cqi - 104px) / 11.7), 1.375rem); }
 .windows .apps em img { width: 36px; height: 36px; }
+/* How to try an app in TestFlight, step by step */
+.try { width: 100%; max-width: 720px; margin-inline: auto; text-align: start; }
+.try h2 { color: var(--gold); }
+.try p { margin: 0; }
+.try ol { list-style: none; counter-reset: step; margin: 1.3rem 0; padding: 0; display: grid; gap: 1.2rem; }
+.try ol li { counter-increment: step; position: relative; min-height: 2.5rem; padding-inline-start: 3.3rem; }
+.try ol li::before { content: counter(step); position: absolute; inset-inline-start: 0; top: 0; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold); font: 700 1.125rem/1 var(--latin); }
+.try ol p { padding-top: .15rem; }
+.try a.primary, .try .second { margin-top: .6rem; }
+.second { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: .4rem 1rem; border: 1px solid var(--gold); border-radius: 12px; color: var(--gold); font: 700 1.0625rem/1.5 var(--body); text-align: center; text-decoration: none; }
+.second:hover { background: var(--gold); color: #24160A; }
+.try h3 { margin: 0 0 .3rem; font: 700 1.1875rem/1.6 var(--body); }
+.try ul { margin: 0 0 1.2rem; padding-inline-start: 1.3rem; color: var(--soft); }
+.try ul li { margin-bottom: .35rem; }
+.try .other { padding-top: 1rem; border-top: 1px solid var(--line); }
+.try .other a { display: inline-block; padding-block: .35rem; }
 .download .after p { color: var(--soft); }
 .download .after p + p { margin-top: .4rem; }
 
